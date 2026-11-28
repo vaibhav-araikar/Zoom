@@ -1,4 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { AuthContext } from "../contexts/AuthContext";
+import { Link, useParams } from "react-router-dom";
+import lobby from "../styles/meetingLobby.module.css";
 import { Button, IconButton, TextField, Badge, Avatar } from "@mui/material";
 import { io } from "socket.io-client";
 import styles from "../styles/videoComponent.module.css";
@@ -59,6 +62,11 @@ const formatTime = (date) =>
   });
 
 export default function VideoMeetComponent() {
+  // URL se meeting code lena
+  const { url: meetingCode } = useParams();
+  // AuthContext se pata chalega ki user logged in hai ya guest
+  const { userData, isAuthenticated, isChecking, authError } =
+    useContext(AuthContext);
   // =====================================
   // REFS
   // =====================================
@@ -89,7 +97,12 @@ export default function VideoMeetComponent() {
   const [screen, setScreen] = useState(false);
 
   const [askForUsername, setAskForUsername] = useState(true);
-  const [username, setUsername] = useState("");
+  const [guestName, setGuestName] = useState("");
+
+  // Registered user ka name database se aur guest ka name input se aayega
+  const username = isAuthenticated
+    ? userData?.name?.trim() || "Member"
+    : guestName.trim();
 
   // Optional: put your profile picture URL here (or load it from your user data).
   // If it is empty, a demo "user" avatar is shown automatically.
@@ -848,6 +861,9 @@ export default function VideoMeetComponent() {
   const connect = async () => {
     console.log("Connect button clicked");
 
+    // Authentication check complete hone se pehle meeting join nahi karna
+    if (isChecking || authError) return;
+
     if (!username.trim()) {
       alert("Please enter your username");
       return;
@@ -923,49 +939,162 @@ export default function VideoMeetComponent() {
     <div>
       {askForUsername ? (
         // LOBBY
-        <div className={styles.lobbyContainer}>
-          <div className={styles.lobbyCard}>
-            <div className={styles.lobbyForm}>
-              <h2>Enter into lobby</h2>
-              <p>Pick a name and check your camera before you join.</p>
+        <div className={lobby.page}>
+          <header className={lobby.header}>
+            <Link to={isAuthenticated ? "/home" : "/"} className={lobby.brand}>
+              <span className={lobby.logo}>
+                <VideocamIcon />
+              </span>
+              Air Video Call
+            </Link>
+            {!isChecking && !authError && (
+              <span className={lobby.accountType}>
+                {isAuthenticated ? "Signed in" : "Guest mode"}
+              </span>
+            )}
+          </header>
 
-              <TextField
-                id="outlined-basic"
-                label="Username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") connect();
-                }}
-                variant="outlined"
-              />
+          <main className={lobby.main}>
+            <div className={lobby.card}>
+              <div className={lobby.form}>
+                <span className={lobby.eyebrow}>PRE-MEETING LOBBY</span>
+                <div className={lobby.meetingCode}>
+                  Meeting code: <strong>{meetingCode}</strong>
+                </div>
 
-              <Button variant="contained" size="large" onClick={connect}>
-                Connect
-              </Button>
-            </div>
+                {isChecking ? (
+                  <h2>Checking your account...</h2>
+                ) : authError ? (
+                  <p role="alert">{authError}</p>
+                ) : isAuthenticated ? (
+                  <>
+                    <h2>Ready to join, {username}?</h2>
+                    <p>Check your camera and microphone before you join.</p>
 
-            <div className={styles.lobbyPreview}>
-              <video
-                ref={localVideoRef}
-                className={styles.lobbyVideo}
-                autoPlay
-                muted
-                playsInline
-              />
+                    {/* Registered user ki profile */}
+                    <div className={lobby.profile}>
+                      <Avatar
+                        sx={{ bgcolor: "#6366f1", width: 48, height: 48 }}
+                      >
+                        {username.charAt(0).toUpperCase()}
+                      </Avatar>
+                      <div>
+                        <strong>{username}</strong>
+                        <span>Signed in as a registered user</span>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <h2>Join as a guest</h2>
+                    <p>Pick a name and check your camera before you join.</p>
 
-              {/* Buttons under the video (lobby) */}
-              <div className={styles.lobbyControls}>
-                <IconButton onClick={handleVideo} style={{ color: "black" }}>
-                  {video === true ? <VideocamIcon /> : <VideocamOffIcon />}
-                </IconButton>
+                    {/* Guest user apna display name enter karega */}
+                    <TextField
+                      id="outlined-basic"
+                      label="Display name"
+                      value={guestName}
+                      onChange={(e) => setGuestName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") connect();
+                      }}
+                      variant="outlined"
+                      fullWidth
+                      autoComplete="nickname"
+                    />
+                  </>
+                )}
 
-                <IconButton onClick={handleAudio} style={{ color: "black" }}>
-                  {audio === true ? <MicIcon /> : <MicOffIcon />}
-                </IconButton>
+                <Button
+                  variant="contained"
+                  size="large"
+                  className={lobby.joinButton}
+                  onClick={connect}
+                  disabled={isChecking || Boolean(authError) || !username}
+                >
+                  Join meeting
+                </Button>
+
+                {!isChecking && !authError && (
+                  <p className={lobby.note}>
+                    {isAuthenticated
+                      ? "You are joining with your registered account."
+                      : "Guest meetings are not saved to an account history."}
+                  </p>
+                )}
+              </div>
+
+              <div className={lobby.preview}>
+                <div className={lobby.videoFrame}>
+                  <video
+                    ref={localVideoRef}
+                    className={lobby.video}
+                    autoPlay
+                    muted
+                    playsInline
+                  />
+                  {(!video || !videoAvailable) && (
+                    <div className={lobby.cameraPlaceholder}>
+                      <Avatar
+                        sx={{
+                          bgcolor: "#6366f1",
+                          width: 64,
+                          height: 64,
+                          fontSize: 28,
+                        }}
+                      >
+                        {username ? (
+                          username.charAt(0).toUpperCase()
+                        ) : (
+                          <PersonIcon />
+                        )}
+                      </Avatar>
+                      <span>
+                        {videoAvailable
+                          ? "Camera is off"
+                          : "Camera unavailable"}
+                      </span>
+                    </div>
+                  )}
+                  <span className={lobby.previewLabel}>Your preview</span>
+                </div>
+
+                {/* Buttons under the video (lobby) */}
+                <div className={lobby.controls}>
+                  <IconButton
+                    onClick={handleVideo}
+                    disabled={!videoAvailable}
+                    aria-label={video ? "Turn camera off" : "Turn camera on"}
+                    aria-pressed={video && videoAvailable}
+                    className={
+                      video && videoAvailable ? lobby.control : lobby.controlOff
+                    }
+                  >
+                    {video && videoAvailable ? (
+                      <VideocamIcon />
+                    ) : (
+                      <VideocamOffIcon />
+                    )}
+                  </IconButton>
+
+                  <IconButton
+                    onClick={handleAudio}
+                    disabled={!audioAvailable}
+                    aria-label={audio ? "Mute microphone" : "Unmute microphone"}
+                    aria-pressed={audio && audioAvailable}
+                    className={
+                      audio && audioAvailable ? lobby.control : lobby.controlOff
+                    }
+                  >
+                    {audio && audioAvailable ? <MicIcon /> : <MicOffIcon />}
+                  </IconButton>
+                </div>
+                <p className={lobby.previewHint}>
+                  Only you can see this preview before joining.
+                </p>
               </div>
             </div>
-          </div>
+          </main>
         </div>
       ) : (
         // MEETING: video stage on the left, chat panel on the right
