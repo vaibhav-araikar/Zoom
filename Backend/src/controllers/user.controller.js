@@ -284,6 +284,66 @@ const logout = async (req, res) => {
   }
 };
 
+// Update logged in user's account name
+const updateProfile = async (req, res) => {
+  const authorization = req.headers.authorization;
+  const { name } = req.body;
+
+  // Check whether token is available
+  if (!authorization || !authorization.startsWith("Bearer ")) {
+    return res.status(httpStatus.UNAUTHORIZED).json({
+      message: "Token is required",
+    });
+  }
+
+  const token = authorization.slice(7).trim();
+
+  if (!token) {
+    return res.status(httpStatus.UNAUTHORIZED).json({
+      message: "Token is required",
+    });
+  }
+
+  // Check whether name is valid
+  if (typeof name !== "string" || !name.trim()) {
+    return res.status(httpStatus.BAD_REQUEST).json({
+      message: "Name is required",
+    });
+  }
+
+  if (name.trim().length > 80) {
+    return res.status(httpStatus.BAD_REQUEST).json({
+      message: "Name is too long",
+    });
+  }
+
+  try {
+    // Find user using token and update the name
+    const user = await User.findOneAndUpdate(
+      { token },
+      { name: name.trim() },
+      { new: true, runValidators: true },
+    ).select("_id name username");
+
+    if (!user) {
+      return res.status(httpStatus.UNAUTHORIZED).json({
+        message: "Invalid token",
+      });
+    }
+
+    return res.status(httpStatus.OK).json({
+      message: "Profile updated successfully",
+      user,
+    });
+  } catch (error) {
+    console.error("Profile update error:", error.message);
+
+    return res.status(httpStatus.INTERNAL_SERVER_ERROR).json({
+      message: "Unable to update profile",
+    });
+  }
+};
+
 export {
   register,
   login,
@@ -293,4 +353,5 @@ export {
   addToHistory,
   getCurrentUser,
   logout,
+  updateProfile,
 };

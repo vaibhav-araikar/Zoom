@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "../contexts/AuthContext";
-import { Link, useParams } from "react-router-dom";
-import lobby from "../styles/meetingLobby.module.css";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button, IconButton, TextField, Badge, Avatar } from "@mui/material";
 import { io } from "socket.io-client";
 import styles from "../styles/videoComponent.module.css";
@@ -48,6 +47,7 @@ const addLocalTracks = (peerConnection) => {
 
   window.localStream.getTracks().forEach((track) => {
     const alreadyAdded = senders.some((s) => s.track === track);
+
     if (!alreadyAdded) {
       peerConnection.addTrack(track, window.localStream);
     }
@@ -62,18 +62,28 @@ const formatTime = (date) =>
   });
 
 export default function VideoMeetComponent() {
+  const navigate = useNavigate();
+
   // URL se meeting code lena
   const { url: meetingCode } = useParams();
+
   // AuthContext se pata chalega ki user logged in hai ya guest
-  const { userData, isAuthenticated, isChecking, authError } =
+  const { userData, isAuthenticated, isChecking, authError, addToUserHistory } =
     useContext(AuthContext);
+
   // =====================================
   // REFS
   // =====================================
 
   const socketRef = useRef(null);
   const socketIdRef = useRef(null);
+  const joiningRef = useRef(false);
+  const meetingIdentityRef = useRef(null);
   const localVideoRef = useRef(null);
+
+  // Meeting leave hone ke baad pending media requests ko ignore karna
+  const mediaRequestVersion = useRef(0);
+  const audioContextsRef = useRef(new Set());
 
   // Store remote videos
   const videoRef = useRef([]);
@@ -97,12 +107,24 @@ export default function VideoMeetComponent() {
   const [screen, setScreen] = useState(false);
 
   const [askForUsername, setAskForUsername] = useState(true);
+  const [isJoining, setIsJoining] = useState(false);
+  const [joinError, setJoinError] = useState("");
+
   const [guestName, setGuestName] = useState("");
+  const [memberDisplayName, setMemberDisplayName] = useState(null);
+
+  // Meeting ke sabhi participants ki details
+  const [participants, setParticipants] = useState([]);
 
   // Registered user ka name database se aur guest ka name input se aayega
-  const username = isAuthenticated
-    ? userData?.name?.trim() || "Member"
-    : guestName.trim();
+  const registeredName = userData?.name?.trim() || "Member";
+
+  // Registered user apna meeting display name bhi change kar sakta hai
+  const displayName = isAuthenticated
+    ? (memberDisplayName ?? registeredName)
+    : guestName;
+
+  const username = displayName.trim();
 
   // Optional: put your profile picture URL here (or load it from your user data).
   // If it is empty, a demo "user" avatar is shown automatically.
@@ -123,6 +145,8 @@ export default function VideoMeetComponent() {
   // =====================================
 
   const getPermission = async () => {
+    const requestVersion = mediaRequestVersion.current;
+
     try {
       console.log("Requesting camera and microphone permission...");
 
@@ -131,6 +155,11 @@ export default function VideoMeetComponent() {
         audio: audioConstraints,
         // Use the defined audio constraints for better quality
       });
+
+      if (requestVersion !== mediaRequestVersion.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
 
       console.log("Permission granted");
       console.log("Stream:", stream);
@@ -151,6 +180,8 @@ export default function VideoMeetComponent() {
         setScreenAvailable(true);
       }
     } catch (error) {
+      if (requestVersion !== mediaRequestVersion.current) return;
+
       console.error("Camera/Microphone permission error:", error);
 
       setVideoAvailable(false);
@@ -163,7 +194,16 @@ export default function VideoMeetComponent() {
   // =====================================
 
   let gotMessageFromServer = (fromId, message) => {
-    var signal = JSON.parse(message);
+    var signal;
+
+    try {
+      signal = JSON.parse(message);
+    } catch (error) {
+      console.error("Invalid signal:", error);
+      return;
+    }
+
+    if (!signal || typeof signal !== "object") return;
 
     // signal can arrive before the connection exists -> would crash
     if (!connections[fromId]) return;
@@ -180,6 +220,7 @@ export default function VideoMeetComponent() {
                 .addIceCandidate(new RTCIceCandidate(candidate))
                 .catch((e) => console.log(e)),
             );
+
             pendingIce[fromId] = [];
 
             if (signal.sdp.type === "offer") {
@@ -239,13 +280,16 @@ export default function VideoMeetComponent() {
 
       connections[id].createOffer().then((description) => {
         console.log(description);
+
         connections[id]
           .setLocalDescription(description)
           .then(() => {
             socketRef.current.emit(
               "signal",
               id,
-              JSON.stringify({ sdp: connections[id].localDescription }),
+              JSON.stringify({
+                sdp: connections[id].localDescription,
+              }),
             );
           })
           .catch((e) => console.log(e));
@@ -269,11 +313,13 @@ export default function VideoMeetComponent() {
           // blacksilence stream for when user has no camera/mic
           let blackSilence = (...args) =>
             new MediaStream([black(...args), silence()]);
+
           window.localStream = blackSilence();
           localVideoRef.current.srcObject = window.localStream;
 
           for (let id in connections) {
             addLocalTracks(connections[id]);
+
             connections[id].createOffer().then((description) => {
               connections[id]
                 .setLocalDescription(description)
@@ -320,6 +366,7 @@ export default function VideoMeetComponent() {
     // show unread badge only when chat is closed
     if (!showModalRef.current) {
       setNewMessages((prev) => prev + 1);
+
       // prev + 1 is liye use kya kiya kyuki setState is asynchronous and prev state is needed to increment
       // increment the unread message count only if the chat is closed
       // increment is used to show the number of unread messages in the badge
@@ -329,9 +376,15 @@ export default function VideoMeetComponent() {
   // send a message to everyone in the call
   const sendMessage = () => {
     const text = message.trim();
-    if (!text || !socketRef.current) return;
 
-    socketRef.current.emit("chat-message", text, username, profilePic);
+    if (!text || !socketRef.current?.connected || !meetingIdentityRef.current) {
+      return;
+    }
+
+    // Backend verified meeting name use karna
+    const senderName = meetingIdentityRef.current.displayName;
+
+    socketRef.current.emit("chat-message", text);
 
     // add our own message locally (shown on the LEFT)
     setMessages((prev) => [
@@ -339,7 +392,7 @@ export default function VideoMeetComponent() {
       {
         id: `${Date.now()}-${Math.random()}`,
         text,
-        sender: username,
+        sender: senderName,
         profilePic,
         mine: true,
         time: new Date(),
@@ -359,7 +412,9 @@ export default function VideoMeetComponent() {
   // keep latest message in view (newest at the bottom)
   useEffect(() => {
     if (chatEndRef.current) {
-      chatEndRef.current.scrollIntoView({ behavior: "smooth" });
+      chatEndRef.current.scrollIntoView({
+        behavior: "smooth",
+      });
     }
   }, [messages, showModal]);
 
@@ -480,105 +535,223 @@ export default function VideoMeetComponent() {
       socketRef.current.disconnect();
     }
 
-    socketRef.current = io(server_url, { secure: false });
+    setParticipants([]);
 
-    socketRef.current.on("signal", gotMessageFromServer);
+    // Sirf registered user ki history save karna
+    const joinToken = isAuthenticated ? localStorage.getItem("token") : null;
 
-    socketRef.current.on("connect", () => {
+    let historySaveStarted = false;
+    let joinConfirmed = false;
+
+    if (isAuthenticated && !joinToken) {
+      joiningRef.current = false;
+      setIsJoining(false);
+      setJoinError("Please login again before joining.");
+      return;
+    }
+
+    // Ek join attempt mein history sirf ek baar save karna
+    const saveJoinedMeeting = async () => {
+      if (
+        historySaveStarted ||
+        meetingIdentityRef.current?.role !== "member" ||
+        !joinToken ||
+        !meetingCode ||
+        localStorage.getItem("token") !== joinToken
+      ) {
+        return;
+      }
+
+      historySaveStarted = true;
+
+      try {
+        await addToUserHistory(meetingCode);
+      } catch (error) {
+        console.error("Unable to save meeting history:", error.message);
+      }
+    };
+
+    // Token aur meeting display name handshake mein bhejna
+    socketRef.current = io(server_url, {
+      secure: false,
+      autoConnect: false,
+      auth: {
+        token: joinToken,
+        displayName: username,
+      },
+    });
+
+    const socket = socketRef.current;
+
+    socket.on("signal", gotMessageFromServer);
+
+    socket.on("connect", () => {
       // set the id BEFORE joining, so it is ready when user-joined arrives
-      socketIdRef.current = socketRef.current.id;
-      socketRef.current.emit("join-call", window.location.href);
+      socketIdRef.current = socket.id;
 
-      socketRef.current.on("chat-message", addMessageToChat);
+      socket.emit("join-call", meetingCode);
+    });
 
-      socketRef.current.on("user-joined", (id, clients) => {
-        console.log("user-joined", id, clients); // debug: check in both windows
+    // Backend se verified identity receive karna
+    socket.on("participant-identity", (participant) => {
+      if (socketRef.current !== socket) return;
 
-        if (!Array.isArray(clients)) {
-          console.error("user-joined received no clients list:", id, clients);
-          return;
-        }
-        clients.forEach((socketListId) => {
-          if (socketListId === socketIdRef.current) return;
-          if (connections[socketListId]) return;
+      meetingIdentityRef.current = participant;
 
-          connections[socketListId] = new RTCPeerConnection(
-            peerConfigConnections,
-          );
-          pendingIce[socketListId] = [];
+      console.log("Verified participant:", participant);
+    });
 
-          // Wait for their ICE candidate
-          connections[socketListId].onicecandidate = function (event) {
-            if (event.candidate != null) {
-              socketRef.current.emit(
-                "signal",
-                socketListId,
-                JSON.stringify({ ice: event.candidate }),
-              );
-            }
-          };
+    // Backend se updated participant list receive karna
+    socket.on("participants-updated", (participantList) => {
+      if (socketRef.current !== socket) return;
 
-          // Wait for their video stream
-          connections[socketListId].ontrack = (event) => {
-            const stream = event.streams[0];
-            if (!stream) return;
+      if (!Array.isArray(participantList)) return;
 
-            setVideos((prev) => {
-              const exists = prev.some((v) => v.socketId === socketListId);
+      setParticipants(participantList);
 
-              const updated = exists
-                ? prev.map((v) =>
-                    v.socketId === socketListId ? { ...v, stream } : v,
-                  )
-                : [
-                    ...prev,
-                    {
-                      socketId: socketListId,
-                      stream,
-                      autoplay: true,
-                      playsinline: true,
-                    },
-                  ];
+      console.log("Meeting participants:", participantList);
+    });
 
-              videoRef.current = updated;
-              return updated;
-            });
-          };
+    // Server connection fail hone par error show karna
+    const handleJoinError = (errorMessage) => {
+      if (socketRef.current !== socket) return;
 
-          // Add local tracks
-          if (window.localStream !== undefined && window.localStream !== null) {
-            addLocalTracks(connections[socketListId]);
-          } else {
-            let blackSilence = (...args) =>
-              new MediaStream([black(...args), silence()]);
+      if (joinConfirmed) {
+        alert(errorMessage);
+        goBack();
+        return;
+      }
 
-            window.localStream = blackSilence();
-            addLocalTracks(connections[socketListId]);
+      socket.removeAllListeners();
+      socket.disconnect();
+
+      socketRef.current = null;
+      socketIdRef.current = null;
+      meetingIdentityRef.current = null;
+      joiningRef.current = false;
+
+      setParticipants([]);
+      setIsJoining(false);
+      setJoinError(errorMessage);
+    };
+
+    socket.on("join-error", handleJoinError);
+
+    // Reconnect hone par duplicate event listeners register nahi honge
+    socket.on("chat-message", addMessageToChat);
+
+    socket.on("user-joined", (id, clients) => {
+      console.log("user-joined", id, clients); // debug: check in both windows
+
+      if (!Array.isArray(clients)) {
+        console.error("user-joined received no clients list:", id, clients);
+        return;
+      }
+
+      // Server se apna room join confirm hone ke baad history save karna
+      if (
+        socketRef.current === socket &&
+        id === socket.id &&
+        clients.includes(socket.id)
+      ) {
+        joinConfirmed = true;
+        joiningRef.current = false;
+
+        setIsJoining(false);
+        setJoinError("");
+
+        // Hide lobby
+        setAskForUsername(false);
+
+        void saveJoinedMeeting();
+      }
+
+      clients.forEach((socketListId) => {
+        if (socketListId === socketIdRef.current) return;
+        if (connections[socketListId]) return;
+
+        connections[socketListId] = new RTCPeerConnection(
+          peerConfigConnections,
+        );
+
+        pendingIce[socketListId] = [];
+
+        // Wait for their ICE candidate
+        connections[socketListId].onicecandidate = function (event) {
+          if (event.candidate != null) {
+            socketRef.current.emit(
+              "signal",
+              socketListId,
+              JSON.stringify({
+                ice: event.candidate,
+              }),
+            );
           }
-        });
+        };
 
-        // The user who just joined sends offers to everyone else
-        if (id === socketIdRef.current) {
-          for (let id2 in connections) {
-            if (id2 === socketIdRef.current) continue;
+        // Wait for their video stream
+        connections[socketListId].ontrack = (event) => {
+          const stream = event.streams[0];
 
-            connections[id2].createOffer().then((description) => {
-              connections[id2]
-                .setLocalDescription(description)
-                .then(() => {
-                  socketRef.current.emit(
-                    "signal",
-                    id2,
-                    JSON.stringify({
-                      sdp: connections[id2].localDescription,
-                    }),
-                  );
-                })
-                .catch((e) => console.log(e));
-            });
-          }
+          if (!stream) return;
+
+          setVideos((prev) => {
+            const exists = prev.some((v) => v.socketId === socketListId);
+
+            const updated = exists
+              ? prev.map((v) =>
+                  v.socketId === socketListId ? { ...v, stream } : v,
+                )
+              : [
+                  ...prev,
+                  {
+                    socketId: socketListId,
+                    stream,
+                    autoplay: true,
+                    playsinline: true,
+                  },
+                ];
+
+            videoRef.current = updated;
+
+            return updated;
+          });
+        };
+
+        // Add local tracks
+        if (window.localStream !== undefined && window.localStream !== null) {
+          addLocalTracks(connections[socketListId]);
+        } else {
+          let blackSilence = (...args) =>
+            new MediaStream([black(...args), silence()]);
+
+          window.localStream = blackSilence();
+
+          addLocalTracks(connections[socketListId]);
         }
       });
+
+      // The user who just joined sends offers to everyone else
+      if (id === socketIdRef.current) {
+        for (let id2 in connections) {
+          if (id2 === socketIdRef.current) continue;
+
+          connections[id2].createOffer().then((description) => {
+            connections[id2]
+              .setLocalDescription(description)
+              .then(() => {
+                socketRef.current.emit(
+                  "signal",
+                  id2,
+                  JSON.stringify({
+                    sdp: connections[id2].localDescription,
+                  }),
+                );
+              })
+              .catch((e) => console.log(e));
+          });
+        }
+      }
     });
 
     // USER LEFT
@@ -589,6 +762,7 @@ export default function VideoMeetComponent() {
         connections[id].close();
         delete connections[id];
       }
+
       delete pendingIce[id];
 
       const updatedVideos = videoRef.current.filter(
@@ -603,16 +777,32 @@ export default function VideoMeetComponent() {
     // SOCKET ERROR
     socketRef.current.on("connect_error", (error) => {
       console.error("Socket connection error:", error);
+
+      // Initial failure par lobby mein error show karna; reconnect retry allow karna
+      if (!joinConfirmed || !socket.active) {
+        handleJoinError(
+          error.message || "Unable to connect. Please try again.",
+        );
+      }
     });
+
+    // Sabhi event listeners ready hone ke baad socket connect karna
+    socket.connect();
   }; // <-- connectToSocketServer ends HERE
 
   let silence = () => {
     let ctx = new AudioContext();
+
+    audioContextsRef.current.add(ctx);
+
     let oscillator = ctx.createOscillator();
+
     let dst = oscillator.connect(ctx.createMediaStreamDestination());
 
     oscillator.start();
+
     ctx.resume();
+
     return Object.assign(dst.stream.getAudioTracks()[0], {
       enabled: false,
     });
@@ -627,7 +817,10 @@ export default function VideoMeetComponent() {
     canvas.getContext("2d").fillRect(0, 0, width, height);
 
     let stream = canvas.captureStream();
-    return Object.assign(stream.getVideoTracks()[0], { enabled: false });
+
+    return Object.assign(stream.getVideoTracks()[0], {
+      enabled: false,
+    });
   };
 
   // =====================================
@@ -635,6 +828,8 @@ export default function VideoMeetComponent() {
   // =====================================
 
   const getUserMedia = async () => {
+    const requestVersion = mediaRequestVersion.current;
+
     try {
       console.log("Getting user media...");
 
@@ -649,6 +844,11 @@ export default function VideoMeetComponent() {
         video: video && videoAvailable,
         audio: audio && audioAvailable ? audioConstraints : false,
       });
+
+      if (requestVersion !== mediaRequestVersion.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
 
       console.log("New stream:", stream);
 
@@ -694,16 +894,22 @@ export default function VideoMeetComponent() {
   // Handle video toggle
   const handleVideo = () => {
     const track = window.localStream && window.localStream.getVideoTracks()[0];
+
     if (!track) return;
+
     track.enabled = !track.enabled;
+
     setVideo(track.enabled);
   };
 
   // Handle audio toggle
   const handleAudio = () => {
     const track = window.localStream && window.localStream.getAudioTracks()[0];
+
     if (!track) return;
+
     track.enabled = !track.enabled;
+
     setAudio(track.enabled);
   };
 
@@ -715,7 +921,9 @@ export default function VideoMeetComponent() {
   // Handle chat toggle
   const handleChat = () => {
     const next = !showModal;
+
     setShowModal(next);
+
     showModalRef.current = next;
 
     // opening the chat clears the unread badge
@@ -728,9 +936,12 @@ export default function VideoMeetComponent() {
     } catch (e) {
       console.log(e);
     }
+
     window.localStream = stream;
+
     // remember the screen stream so we can stop it when the button is clicked again
     window.screenStream = stream;
+
     localVideoRef.current.srcObject = stream;
 
     for (let id in connections) {
@@ -739,6 +950,7 @@ export default function VideoMeetComponent() {
       // replace the existing video sender's track instead of adding a new one,
       // so the remote side keeps the same stream and doesn't freeze afterwards
       const screenTrack = stream.getVideoTracks()[0];
+
       const videoSender = connections[id]
         .getSenders()
         .find((s) => s.track && s.track.kind === "video");
@@ -758,7 +970,9 @@ export default function VideoMeetComponent() {
               socketRef.current.emit(
                 "signal",
                 id,
-                JSON.stringify({ sdp: connections[id].localDescription }),
+                JSON.stringify({
+                  sdp: connections[id].localDescription,
+                }),
               );
             })
             .catch((e) => console.log(e));
@@ -771,12 +985,14 @@ export default function VideoMeetComponent() {
         (track.onended = () => {
           // onended fires once per track; only handle it the first time
           if (window.localStream !== stream) return;
+
           window.screenStream = null;
 
           setScreen(false);
 
           try {
             let tracks = localVideoRef.current.srcObject.getTracks();
+
             tracks.forEach((track) => track.stop());
           } catch (e) {
             console.log(e);
@@ -785,7 +1001,9 @@ export default function VideoMeetComponent() {
           // blacksilence stream for when user has no camera/mic
           let blackSilence = (...args) =>
             new MediaStream([black(...args), silence()]);
+
           window.localStream = blackSilence();
+
           localVideoRef.current.srcObject = window.localStream;
 
           getUserMedia();
@@ -794,11 +1012,23 @@ export default function VideoMeetComponent() {
   };
 
   let getDisplayMedia = async () => {
+    const requestVersion = mediaRequestVersion.current;
+
     if (screen) {
       if (navigator.mediaDevices.getDisplayMedia) {
         navigator.mediaDevices
-          .getDisplayMedia({ video: true, audio: true })
-          .then(getDisplayMediaSuccess)
+          .getDisplayMedia({
+            video: true,
+            audio: true,
+          })
+          .then((stream) => {
+            if (requestVersion !== mediaRequestVersion.current) {
+              stream.getTracks().forEach((track) => track.stop());
+              return;
+            }
+
+            getDisplayMediaSuccess(stream);
+          })
           .catch((error) => {
             console.error("Error getting display media:", error);
           });
@@ -807,10 +1037,12 @@ export default function VideoMeetComponent() {
       // button clicked again while sharing -> stop sharing and bring camera back
       if (window.screenStream && window.localStream === window.screenStream) {
         window.screenStream = null;
+
         getUserMedia();
       }
     }
   };
+
   useEffect(() => {
     if (screen !== undefined) {
       getDisplayMedia();
@@ -821,27 +1053,66 @@ export default function VideoMeetComponent() {
   // REQUEST PERMISSION
   // =====================================
 
+  // Camera, microphone, screen share aur connections release karna
+  const cleanupMeeting = () => {
+    mediaRequestVersion.current += 1;
+
+    // close connections and socket on unmount
+    Object.keys(connections).forEach((id) => {
+      connections[id].close();
+
+      delete connections[id];
+    });
+
+    Object.keys(pendingIce).forEach((id) => delete pendingIce[id]);
+
+    if (socketRef.current) {
+      socketRef.current.removeAllListeners();
+
+      socketRef.current.disconnect();
+
+      socketRef.current = null;
+    }
+
+    socketIdRef.current = null;
+    meetingIdentityRef.current = null;
+    joiningRef.current = false;
+
+    // stop screen share (and any current stream) completely
+    const streams = new Set([window.localStream, window.screenStream]);
+
+    streams.forEach((stream) => {
+      if (!stream) return;
+
+      stream.getTracks().forEach((track) => {
+        track.onended = null; // so the screen-share "ended" handler doesn't run
+        track.stop();
+      });
+    });
+
+    window.localStream = null;
+    window.screenStream = null;
+
+    // Silent audio fallback ke resources bhi release karna
+    audioContextsRef.current.forEach((context) => {
+      if (context.state !== "closed") {
+        context.close().catch((error) => console.error(error));
+      }
+    });
+
+    audioContextsRef.current.clear();
+
+    if (localVideoRef.current) {
+      localVideoRef.current.srcObject = null;
+    }
+
+    videoRef.current = [];
+  };
+
   useEffect(() => {
     getPermission();
 
-    return () => {
-      // close connections and socket on unmount
-      Object.keys(connections).forEach((id) => {
-        connections[id].close();
-        delete connections[id];
-      });
-
-      if (socketRef.current) {
-        socketRef.current.disconnect();
-        socketRef.current = null;
-      }
-
-      if (window.localStream) {
-        window.localStream.getTracks().forEach((track) => {
-          track.stop();
-        });
-      }
-    };
+    return cleanupMeeting;
   }, []);
 
   // =====================================
@@ -862,73 +1133,105 @@ export default function VideoMeetComponent() {
     console.log("Connect button clicked");
 
     // Authentication check complete hone se pehle meeting join nahi karna
-    if (isChecking || authError) return;
+    if (isChecking || authError || joiningRef.current || !askForUsername) {
+      return;
+    }
 
     if (!username.trim()) {
       alert("Please enter your username");
       return;
     }
 
+    if (username.length > 80) {
+      setJoinError("Display name must be 80 characters or fewer.");
+
+      return;
+    }
+
+    joiningRef.current = true;
+
+    setIsJoining(true);
+    setJoinError("");
+
+    const requestVersion = mediaRequestVersion.current;
+
     // Make sure camera/mic are available
     if (!window.localStream) {
       await getPermission();
     }
 
-    setVideo(videoAvailable);
-    setAudio(audioAvailable);
+    if (requestVersion !== mediaRequestVersion.current) return;
+
+    // Camera aur microphone ki actual track state maintain karna
+    setVideo(window.localStream?.getVideoTracks()[0]?.enabled ?? false);
+
+    setAudio(window.localStream?.getAudioTracks()[0]?.enabled ?? false);
 
     // Connect Socket.IO
     connectToSocketServer();
 
-    // Hide lobby
-    setAskForUsername(false);
+    // Lobby server se successful join confirmation ke baad hide hogi
   };
 
   // =====================================
   // BACK / END CALL
   // =====================================
 
-  const goBack = async () => {
-    Object.keys(connections).forEach((id) => {
-      connections[id].close();
-      delete connections[id];
-      delete pendingIce[id];
-    });
+  const goBack = () => {
+    cleanupMeeting();
 
-    if (socketRef.current) {
-      socketRef.current.disconnect();
-      socketRef.current = null;
-    }
-    socketIdRef.current = null;
-
-    videoRef.current = [];
+    setParticipants([]);
     setVideos([]);
 
     // clear chat for the next call
     setMessages([]);
     setNewMessages(0);
 
-    // stop screen share (and any current stream) completely
-    if (window.localStream) {
-      window.localStream.getTracks().forEach((track) => {
-        track.onended = null; // so the screen-share "ended" handler doesn't run
-        track.stop();
-      });
-    }
-    window.screenStream = null;
-    window.localStream = null;
-    setScreen(false);
-
+    // Previous behavior (removed):
     // go back to lobby with camera + mic on
-    setVideo(true);
-    setAudio(true);
-    setAskForUsername(true);
-
     // get a fresh camera/mic stream for the lobby preview
-    await getPermission();
-    if (localVideoRef.current && window.localStream) {
-      localVideoRef.current.srcObject = window.localStream;
-    }
+
+    // Registered user dashboard aur guest landing page par jayega
+    navigate(isAuthenticated ? "/home" : "/", {
+      replace: true,
+    });
+  };
+
+  // =====================================
+  // PARTICIPANT IDENTITY
+  // =====================================
+
+  // Participant ka name aur role show karna
+  const renderParticipantLabel = (socketId, isMe = false) => {
+    const participant =
+      participants.find((user) => user.socketId === socketId) ||
+      (isMe ? meetingIdentityRef.current : null);
+
+    const participantName = participant?.displayName || "Connecting...";
+
+    const role = participant?.role;
+
+    const roleClass =
+      role === "host"
+        ? styles.hostRole
+        : role === "member"
+          ? styles.memberRole
+          : styles.guestRole;
+
+    return (
+      <>
+        <div className={styles.participantName} title={participantName}>
+          {participantName}
+          {isMe ? " (You)" : ""}
+        </div>
+
+        {role && (
+          <span className={`${styles.participantRole} ${roleClass}`}>
+            {role.charAt(0).toUpperCase() + role.slice(1)}
+          </span>
+        )}
+      </>
+    );
   };
 
   // =====================================
@@ -939,26 +1242,31 @@ export default function VideoMeetComponent() {
     <div>
       {askForUsername ? (
         // LOBBY
-        <div className={lobby.page}>
-          <header className={lobby.header}>
-            <Link to={isAuthenticated ? "/home" : "/"} className={lobby.brand}>
-              <span className={lobby.logo}>
+        <div className={styles.lobbyContainer}>
+          <header className={styles.lobbyHeader}>
+            <Link
+              to={isAuthenticated ? "/home" : "/"}
+              className={styles.lobbyBrand}
+            >
+              <span className={styles.lobbyLogo}>
                 <VideocamIcon />
               </span>
               Air Video Call
             </Link>
+
             {!isChecking && !authError && (
-              <span className={lobby.accountType}>
+              <span className={styles.lobbyAccountType}>
                 {isAuthenticated ? "Signed in" : "Guest mode"}
               </span>
             )}
           </header>
 
-          <main className={lobby.main}>
-            <div className={lobby.card}>
-              <div className={lobby.form}>
-                <span className={lobby.eyebrow}>PRE-MEETING LOBBY</span>
-                <div className={lobby.meetingCode}>
+          <main className={styles.lobbyMain}>
+            <div className={styles.lobbyCard}>
+              <div className={styles.lobbyForm}>
+                <span className={styles.lobbyEyebrow}>PRE-MEETING LOBBY</span>
+
+                <div className={styles.lobbyMeetingCode}>
                   Meeting code: <strong>{meetingCode}</strong>
                 </div>
 
@@ -968,25 +1276,49 @@ export default function VideoMeetComponent() {
                   <p role="alert">{authError}</p>
                 ) : isAuthenticated ? (
                   <>
-                    <h2>Ready to join, {username}?</h2>
+                    <h2>Ready to join, {registeredName}?</h2>
+
                     <p>Check your camera and microphone before you join.</p>
 
                     {/* Registered user ki profile */}
-                    <div className={lobby.profile}>
+                    <div className={styles.lobbyProfile}>
                       <Avatar
-                        sx={{ bgcolor: "#6366f1", width: 48, height: 48 }}
+                        sx={{
+                          bgcolor: "#6366f1",
+                          width: 48,
+                          height: 48,
+                        }}
                       >
-                        {username.charAt(0).toUpperCase()}
+                        {registeredName.charAt(0).toUpperCase()}
                       </Avatar>
+
                       <div>
-                        <strong>{username}</strong>
+                        <strong>{registeredName}</strong>
+
                         <span>Signed in as a registered user</span>
                       </div>
                     </div>
+
+                    {/* Registered user apna meeting display name change kar sakta hai */}
+                    <TextField
+                      id="member-display-name"
+                      label="Display name"
+                      value={displayName}
+                      onChange={(e) => setMemberDisplayName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") connect();
+                      }}
+                      variant="outlined"
+                      fullWidth
+                      autoComplete="nickname"
+                      disabled={isJoining}
+                      helperText="This name will be used for this meeting only."
+                    />
                   </>
                 ) : (
                   <>
                     <h2>Join as a guest</h2>
+
                     <p>Pick a name and check your camera before you join.</p>
 
                     {/* Guest user apna display name enter karega */}
@@ -1001,6 +1333,7 @@ export default function VideoMeetComponent() {
                       variant="outlined"
                       fullWidth
                       autoComplete="nickname"
+                      disabled={isJoining}
                     />
                   </>
                 )}
@@ -1008,15 +1341,28 @@ export default function VideoMeetComponent() {
                 <Button
                   variant="contained"
                   size="large"
-                  className={lobby.joinButton}
+                  className={styles.lobbyJoinButton}
                   onClick={connect}
-                  disabled={isChecking || Boolean(authError) || !username}
+                  disabled={
+                    isChecking || Boolean(authError) || !username || isJoining
+                  }
                 >
-                  Join meeting
+                  {isJoining ? "Joining..." : "Join meeting"}
                 </Button>
 
+                {joinError && (
+                  <p
+                    role="alert"
+                    style={{
+                      color: "#dc2626",
+                    }}
+                  >
+                    {joinError}
+                  </p>
+                )}
+
                 {!isChecking && !authError && (
-                  <p className={lobby.note}>
+                  <p className={styles.lobbyNote}>
                     {isAuthenticated
                       ? "You are joining with your registered account."
                       : "Guest meetings are not saved to an account history."}
@@ -1024,17 +1370,18 @@ export default function VideoMeetComponent() {
                 )}
               </div>
 
-              <div className={lobby.preview}>
-                <div className={lobby.videoFrame}>
+              <div className={styles.lobbyPreview}>
+                <div className={styles.lobbyVideoFrame}>
                   <video
                     ref={localVideoRef}
-                    className={lobby.video}
+                    className={styles.lobbyVideo}
                     autoPlay
                     muted
                     playsInline
                   />
+
                   {(!video || !videoAvailable) && (
-                    <div className={lobby.cameraPlaceholder}>
+                    <div className={styles.lobbyCameraPlaceholder}>
                       <Avatar
                         sx={{
                           bgcolor: "#6366f1",
@@ -1049,6 +1396,7 @@ export default function VideoMeetComponent() {
                           <PersonIcon />
                         )}
                       </Avatar>
+
                       <span>
                         {videoAvailable
                           ? "Camera is off"
@@ -1056,18 +1404,21 @@ export default function VideoMeetComponent() {
                       </span>
                     </div>
                   )}
-                  <span className={lobby.previewLabel}>Your preview</span>
+
+                  <span className={styles.lobbyPreviewLabel}>Your preview</span>
                 </div>
 
                 {/* Buttons under the video (lobby) */}
-                <div className={lobby.controls}>
+                <div className={styles.lobbyControls}>
                   <IconButton
                     onClick={handleVideo}
                     disabled={!videoAvailable}
                     aria-label={video ? "Turn camera off" : "Turn camera on"}
                     aria-pressed={video && videoAvailable}
                     className={
-                      video && videoAvailable ? lobby.control : lobby.controlOff
+                      video && videoAvailable
+                        ? styles.lobbyControl
+                        : styles.lobbyControlOff
                     }
                   >
                     {video && videoAvailable ? (
@@ -1083,13 +1434,16 @@ export default function VideoMeetComponent() {
                     aria-label={audio ? "Mute microphone" : "Unmute microphone"}
                     aria-pressed={audio && audioAvailable}
                     className={
-                      audio && audioAvailable ? lobby.control : lobby.controlOff
+                      audio && audioAvailable
+                        ? styles.lobbyControl
+                        : styles.lobbyControlOff
                     }
                   >
                     {audio && audioAvailable ? <MicIcon /> : <MicOffIcon />}
                   </IconButton>
                 </div>
-                <p className={lobby.previewHint}>
+
+                <p className={styles.lobbyPreviewHint}>
                   Only you can see this preview before joining.
                 </p>
               </div>
@@ -1105,37 +1459,47 @@ export default function VideoMeetComponent() {
               {videos.length === 0 && (
                 <div className={styles.emptyState}>
                   <h3>Waiting for others to join</h3>
+
                   <span>Share this page link so they can enter the call.</span>
                 </div>
               )}
 
               {videos.map((video) => (
-                <video
-                  key={video.socketId}
-                  data-socket={video.socketId}
-                  autoPlay
-                  playsInline
-                  ref={(videoElement) => {
-                    if (
-                      videoElement &&
-                      video.stream &&
-                      videoElement.srcObject !== video.stream
-                    ) {
-                      videoElement.srcObject = video.stream;
-                    }
-                  }}
-                />
+                <div key={video.socketId} className={styles.participantTile}>
+                  <video
+                    data-socket={video.socketId}
+                    autoPlay
+                    playsInline
+                    ref={(videoElement) => {
+                      if (
+                        videoElement &&
+                        video.stream &&
+                        videoElement.srcObject !== video.stream
+                      ) {
+                        videoElement.srcObject = video.stream;
+                      }
+                    }}
+                  />
+
+                  {/* Remote participant ka name aur role */}
+                  {renderParticipantLabel(video.socketId)}
+                </div>
               ))}
             </div>
 
             {/* My own video (bottom left) */}
-            <video
-              className={styles.meetUserVideo}
-              ref={localVideoRef}
-              autoPlay
-              muted
-              playsInline
-            />
+            <div className={styles.localParticipantTile}>
+              <video
+                className={styles.meetUserVideo}
+                ref={localVideoRef}
+                autoPlay
+                muted
+                playsInline
+              />
+
+              {/* Apna meeting name aur role */}
+              {renderParticipantLabel(socketIdRef.current, true)}
+            </div>
 
             {/* Buttons (bottom center) */}
             <div className={styles.buttonContainers}>
@@ -1144,7 +1508,9 @@ export default function VideoMeetComponent() {
                 className={`${styles.controlBtn} ${
                   video ? "" : styles.controlOff
                 }`}
-                style={{ color: "white" }}
+                style={{
+                  color: "white",
+                }}
               >
                 {video === true ? <VideocamIcon /> : <VideocamOffIcon />}
               </IconButton>
@@ -1154,7 +1520,9 @@ export default function VideoMeetComponent() {
                 className={`${styles.controlBtn} ${
                   audio ? "" : styles.controlOff
                 }`}
-                style={{ color: "white" }}
+                style={{
+                  color: "white",
+                }}
               >
                 {audio === true ? <MicIcon /> : <MicOffIcon />}
               </IconButton>
@@ -1163,7 +1531,9 @@ export default function VideoMeetComponent() {
                 <IconButton
                   onClick={handleScreen}
                   className={styles.controlBtn}
-                  style={{ color: "white" }}
+                  style={{
+                    color: "white",
+                  }}
                 >
                   {screen === true ? (
                     <StopScreenShareIcon />
@@ -1179,13 +1549,19 @@ export default function VideoMeetComponent() {
                 <IconButton
                   onClick={handleChat}
                   className={styles.controlBtn}
-                  style={{ color: "white" }}
+                  style={{
+                    color: "white",
+                  }}
                 >
                   <ChatIcon />
                 </IconButton>
               </Badge>
 
-              <IconButton onClick={goBack} className={styles.endCallBtn}>
+              <IconButton
+                onClick={goBack}
+                className={styles.endCallBtn}
+                aria-label="Leave meeting"
+              >
                 <CallEndIcon />
               </IconButton>
             </div>
@@ -1215,7 +1591,11 @@ export default function VideoMeetComponent() {
                       <Avatar
                         src={msg.profilePic || undefined}
                         alt={msg.sender}
-                        sx={{ width: 32, height: 32, bgcolor: "#4f5b8a" }}
+                        sx={{
+                          width: 32,
+                          height: 32,
+                          bgcolor: "#4f5b8a",
+                        }}
                       >
                         <PersonIcon fontSize="small" />
                       </Avatar>
@@ -1224,7 +1604,9 @@ export default function VideoMeetComponent() {
                         <div className={styles.msgSender}>
                           {msg.mine ? `${msg.sender} (You)` : msg.sender}
                         </div>
+
                         <div className={styles.msgText}>{msg.text}</div>
+
                         <span className={styles.msgTime}>
                           {formatTime(msg.time)}
                         </span>
@@ -1248,10 +1630,19 @@ export default function VideoMeetComponent() {
                     onChange={(e) => setMessage(e.target.value)}
                     onKeyDown={handleChatKeyDown}
                     sx={{
-                      "& .MuiInputBase-root": { color: "#e9ecf6" },
-                      "& textarea": { color: "#e9ecf6", caretColor: "#e9ecf6" },
-                      "& .MuiInputLabel-root": { color: "#8f98b8" },
-                      "& .MuiInputLabel-root.Mui-focused": { color: "#4f8cff" },
+                      "& .MuiInputBase-root": {
+                        color: "#e9ecf6",
+                      },
+                      "& textarea": {
+                        color: "#e9ecf6",
+                        caretColor: "#e9ecf6",
+                      },
+                      "& .MuiInputLabel-root": {
+                        color: "#8f98b8",
+                      },
+                      "& .MuiInputLabel-root.Mui-focused": {
+                        color: "#4f8cff",
+                      },
                       "& .MuiOutlinedInput-notchedOutline": {
                         borderColor: "rgba(255,255,255,0.18)",
                       },
@@ -1260,10 +1651,13 @@ export default function VideoMeetComponent() {
                       },
                     }}
                   />
+
                   <IconButton
                     onClick={sendMessage}
                     disabled={!message.trim()}
-                    style={{ color: message.trim() ? "#4f8cff" : "#5b6382" }}
+                    style={{
+                      color: message.trim() ? "#4f8cff" : "#5b6382",
+                    }}
                   >
                     <SendIcon />
                   </IconButton>

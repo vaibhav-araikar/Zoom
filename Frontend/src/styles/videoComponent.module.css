@@ -18,70 +18,265 @@
 /* =====================================
    LOBBY
 ===================================== */
+/* Lobby page - meeting aur chat ki styling se alag classes */
 .lobbyContainer {
   min-height: 100vh;
+  background: #f5f6fc;
+  color: #1e293b;
+  font-family: Arial, sans-serif;
+}
+
+.lobbyContainer * {
+  box-sizing: border-box;
+}
+
+/* Lobby navbar */
+.lobbyHeader {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 24px;
-  box-sizing: border-box;
-  background: #f3f5fb;
-  color: #1a1f36;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 6%;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.lobbyBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #1e293b;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.lobbyLogo {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #6366f1;
+  color: white;
+  flex-shrink: 0;
+}
+
+.lobbyAccountType {
+  background: #ede9fe;
+  color: #4338ca;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Main lobby card */
+.lobbyMain {
+  max-width: 1100px;
+  margin: auto;
+  padding: 64px 24px;
 }
 
 .lobbyCard {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 40px;
   align-items: center;
-  justify-content: center;
   background: white;
-  padding: 32px;
-  border-radius: 20px;
-  box-shadow: 0 10px 40px rgba(20, 30, 70, 0.12);
-  max-width: 920px;
-  width: 100%;
-  box-sizing: border-box;
+  border: 1px solid #e5e7eb;
+  border-radius: 24px;
+  padding: 36px;
+  box-shadow: 0 16px 50px rgba(30, 41, 59, 0.07);
 }
 
 .lobbyForm {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  flex: 1 1 260px;
-  min-width: 240px;
+  align-items: stretch;
+  gap: 18px;
+  min-width: 0;
+}
+
+.lobbyEyebrow {
+  color: #4f46e5;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.lobbyMeetingCode {
+  color: #64748b;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.lobbyMeetingCode strong {
+  color: #334155;
 }
 
 .lobbyForm h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.2;
   margin: 0;
-  font-size: 26px;
+  overflow-wrap: anywhere;
 }
 
 .lobbyForm p {
   margin: 0;
-  color: #6b7390;
-  font-size: 14px;
+  color: #64748b;
+  line-height: 1.6;
 }
 
+/* Registered user profile */
+.lobbyProfile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e0e7ff;
+  background: #f5f3ff;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.lobbyProfile > div:last-child span {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  color: #15803d;
+}
+
+.lobbyForm .lobbyJoinButton {
+  background: #6366f1;
+  border-radius: 10px;
+  padding: 12px;
+  text-transform: none;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.lobbyForm .lobbyJoinButton:hover {
+  background: #4f46e5;
+}
+
+.lobbyForm .lobbyJoinButton:disabled {
+  background: #e2e8f0;
+  color: #64748b;
+}
+
+.lobbyForm .lobbyNote {
+  font-size: 13px;
+}
+
+/* Camera preview */
 .lobbyPreview {
-  flex: 1 1 400px;
-  max-width: 440px;
+  min-width: 0;
+}
+
+.lobbyVideoFrame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #111827;
+  border-radius: 18px;
+  overflow: hidden;
 }
 
 .lobbyVideo {
   width: 100%;
-  aspect-ratio: 4 / 3;
-  background: black;
-  border-radius: 14px;
-  object-fit: cover;
+  height: 100%;
   display: block;
+  object-fit: cover;
+  transform: scaleX(-1);
 }
 
+.lobbyCameraPlaceholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #111827;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.lobbyPreviewLabel {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.65);
+  color: white;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* Camera and microphone controls */
 .lobbyControls {
   display: flex;
   justify-content: center;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 18px;
+}
+
+.lobbyControls .lobbyControl,
+.lobbyControls .lobbyControlOff {
+  width: 48px;
+  height: 48px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.lobbyControls .lobbyControlOff {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.lobbyControls button:disabled {
+  opacity: 0.5;
+}
+
+.lobbyPreviewHint {
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+  margin: 14px 0 0;
+}
+
+/* Tablet and mobile responsive design */
+@media (max-width: 760px) {
+  .lobbyMain {
+    padding: 30px 16px;
+  }
+
+  .lobbyCard {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 24px;
+  }
+}
+
+@media (max-width: 420px) {
+  .lobbyHeader {
+    padding: 14px;
+  }
+
+  .lobbyBrand {
+    font-size: 15px;
+  }
+
+  .lobbyAccountType {
+    font-size: 11px;
+  }
+
+  .lobbyCard {
+    padding: 18px;
+  }
 }
 
 /* =====================================
@@ -117,6 +312,7 @@
   box-sizing: border-box;
   justify-content: center;
   align-content: center;
+  align-content: safe center;
 }
 
 .conferenceView video {
@@ -368,4 +564,156 @@
   flex-direction: column;
   height: 100vh;
   width: 100%;
+}
+
+/* =====================================
+   PARTICIPANT IDENTITY
+===================================== */
+
+/* Remote participant video container */
+.participantTile {
+  position: relative;
+  flex: 1 1 420px;
+  max-width: 760px;
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.conferenceView .participantTile video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  border: none;
+  border-radius: 0;
+}
+
+/* Participant display name */
+.participantName {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  padding: 6px 12px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+/* Common role badge */
+.participantRole {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  z-index: 2;
+}
+
+/* Host badge */
+.hostRole {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Registered member badge */
+.memberRole {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+/* Guest badge */
+.guestRole {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+/* My own video container */
+.localParticipantTile {
+  position: absolute;
+  left: 18px;
+  bottom: 92px;
+  width: 260px;
+  height: 160px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  z-index: 5;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.localParticipantTile .meetUserVideo {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.localParticipantTile .participantName {
+  bottom: 8px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  font-size: 11px;
+}
+
+.localParticipantTile .participantRole {
+  top: 8px;
+  right: 8px;
+  font-size: 10px;
+}
+
+/* =====================================
+   PARTICIPANT MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 800px) {
+  .participantTile {
+    flex-basis: 100%;
+    height: 30vh;
+    aspect-ratio: auto;
+  }
+
+  .conferenceView .participantTile video {
+    height: 100%;
+  }
+
+  .localParticipantTile {
+    width: 140px;
+    height: 100px;
+    bottom: 88px;
+    left: 12px;
+  }
+
+  .participantName {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  .participantRole {
+    font-size: 10px;
+    padding: 4px 8px;
+  }
 }

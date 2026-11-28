@@ -141,6 +141,39 @@ export const AuthProvider = ({ children }) => {
     setAuthError("");
   };
 
+  // User ka account name update karna
+  const updateUserProfile = async (name) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("Please login again");
+      }
+
+      const response = await clientUrl.patch(
+        "/profile",
+        { name },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      // Updated user details context mein save karna
+      setUserData(response.data.user);
+
+      return response.data;
+    } catch (error) {
+      console.error(
+        "Update Profile API error:",
+        error.response?.data || error.message,
+      );
+
+      throw error;
+    }
+  };
+
   const getUserHistory = useCallback(async () => {
     try {
       const request = await clientUrl.get("/history", {
@@ -181,6 +214,7 @@ export const AuthProvider = ({ children }) => {
     handleLogout,
     getUserHistory,
     addToUserHistory,
+    updateUserProfile,
   };
 
   return <AuthContext.Provider value={data}>{children}</AuthContext.Provider>;

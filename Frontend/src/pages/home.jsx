@@ -44,15 +44,25 @@ function HomeComponent() {
 
   const meetingInput = useRef(null);
 
+  // Account name edit karne ke liye
+  const [updatedName, setUpdatedName] = useState("");
+
+  // Profile save hone tak loading show karna
+  const [profileLoading, setProfileLoading] = useState(false);
+
+  // Profile update ka error show karna
+  const [profileError, setProfileError] = useState("");
+
   // let roomId = "123456"; // Replace with actual room ID
 
-  const { userData, addToUserHistory, handleLogout } =
+  const { userData, handleLogout, updateUserProfile } =
     React.useContext(AuthContext);
 
   const userName = userData?.name || "User";
 
   // Join a meeting using meeting code
-  const handleJoinVideoCall = async (code) => {
+  // Join a meeting using meeting code
+  const handleJoinVideoCall = (code) => {
     const validCode = code.trim();
 
     setError("");
@@ -79,20 +89,8 @@ function HomeComponent() {
       return;
     }
 
-    setLoading(true);
-
-    try {
-      await addToUserHistory(validCode);
-      navigate(`/${validCode}`);
-    } catch (error) {
-      console.error("Status code:", error.response?.status);
-      console.error("Backend response :", error.response?.data);
-      console.error("Error Message:", error.message);
-
-      setError("Unable to join meeting. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+    // Sirf meeting lobby open karna, history abhi save nahi hogi
+    navigate(`/${validCode}`);
   };
 
   // let handleJoinVideoCall = async () => {
@@ -135,6 +133,10 @@ function HomeComponent() {
   // Settings open karna
   const openSettings = () => {
     closeProfileMenu();
+
+    setUpdatedName(userData?.name || "");
+    setProfileError("");
+
     setSettingsOpen(true);
   };
 
@@ -142,6 +144,32 @@ function HomeComponent() {
   const openMeetingHistory = () => {
     closeProfileMenu();
     navigate("/history");
+  };
+
+  // Updated account name database mein save karna
+  const saveProfile = async () => {
+    const name = updatedName.trim();
+
+    setProfileError("");
+
+    if (!name) {
+      setProfileError("Please enter your name");
+      return;
+    }
+
+    setProfileLoading(true);
+
+    try {
+      await updateUserProfile(name);
+
+      setSettingsOpen(false);
+    } catch (error) {
+      setProfileError(
+        error.response?.data?.message || "Unable to update profile",
+      );
+    } finally {
+      setProfileLoading(false);
+    }
   };
 
   return (
@@ -339,7 +367,11 @@ function HomeComponent() {
       {/* Account Settings Dialog */}
       <Dialog
         open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
+        onClose={() => {
+          if (!profileLoading) {
+            setSettingsOpen(false);
+          }
+        }}
         fullWidth
         maxWidth="xs"
       >
@@ -349,7 +381,18 @@ function HomeComponent() {
           <div className="account-settings">
             <label htmlFor="profile-name">Full Name</label>
 
-            <input id="profile-name" type="text" value={userName} readOnly />
+            <input
+              id="profile-name"
+              type="text"
+              value={updatedName}
+              onChange={(e) => {
+                setUpdatedName(e.target.value);
+                setProfileError("");
+              }}
+              placeholder="Enter your full name"
+              maxLength={80}
+              disabled={profileLoading}
+            />
 
             <label htmlFor="profile-email">Email Address</label>
 
@@ -359,11 +402,35 @@ function HomeComponent() {
               value={userData?.username || ""}
               readOnly
             />
+
+            {profileError && (
+              <p style={{ color: "#dc2626", fontSize: "13px" }}>
+                {profileError}
+              </p>
+            )}
           </div>
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={() => setSettingsOpen(false)}>Close</Button>
+          <Button
+            onClick={() => setSettingsOpen(false)}
+            disabled={profileLoading}
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={saveProfile}
+            disabled={
+              profileLoading ||
+              !updatedName.trim() ||
+              updatedName.trim() === userName
+            }
+            sx={{ backgroundColor: "#6366f1" }}
+          >
+            {profileLoading ? "Saving..." : "Save Changes"}
+          </Button>
         </DialogActions>
       </Dialog>
     </div>

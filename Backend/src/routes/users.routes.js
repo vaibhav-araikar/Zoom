@@ -6,6 +6,7 @@ import {
   getUserHistory,
   getCurrentUser,
   logout,
+  updateProfile,
 } from "../controllers/user.controller.js";
 
 const router = express.Router();
@@ -20,5 +21,8 @@ router.route("/me").get(getCurrentUser);
 
 // Logout the current user
 router.route("/logout").post(logout);
+
+// Update logged in user's profile
+router.route("/profile").patch(updateProfile);
 
 export default router;
