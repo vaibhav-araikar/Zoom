@@ -56,7 +56,7 @@ export default function SignInCard() {
         </div>
 
         <span>
-          Air <strong>Video Call</strong>
+          Call <strong>Sphere</strong>
         </span>
       </div>
 

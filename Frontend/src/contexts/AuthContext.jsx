@@ -117,7 +117,6 @@ export const AuthProvider = ({ children }) => {
   };
 
   // User ko logout karna
-  // User ko logout karna
   const handleLogout = async () => {
     const token = localStorage.getItem("token");
 
