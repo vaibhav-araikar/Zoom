@@ -156,7 +156,7 @@ const connectToSocketServer = (server) => {
 
         socket.data.room = path;
 
-        // Sirf verified participant ki identity frontend ko bhejna
+        // Sirf verified participant ki identity call sphere ko bhejna
         socket.emit("participant-identity", socket.data.participant);
 
         // Sabhi participants ki updated list bhejna
