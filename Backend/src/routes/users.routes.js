@@ -1,4 +1,5 @@
 import express from "express";
+
 import {
   login,
   register,
@@ -8,6 +9,8 @@ import {
   logout,
   updateProfile,
 } from "../controllers/user.controller.js";
+
+import { createMeeting } from "../controllers/meetingRoom.controller.js";
 
 const router = express.Router();
 
@@ -24,5 +27,8 @@ router.route("/logout").post(logout);
 
 // Update logged in user's profile
 router.route("/profile").patch(updateProfile);
+
+// Create a new meeting
+router.route("/create_meeting").post(createMeeting);
 
 export default router;

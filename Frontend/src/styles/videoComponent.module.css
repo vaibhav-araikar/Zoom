@@ -717,3 +717,244 @@
     padding: 4px 8px;
   }
 }
+
+/* =====================================
+   PARTICIPANTS PANEL
+===================================== */
+
+.participantsPanel {
+  width: 360px;
+  background: #161b2e;
+  color: #e9ecf6;
+}
+
+.participantsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.participantsHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.participantsHeading > svg {
+  color: #818cf8;
+}
+
+.participantsHeading h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.participantsHeading span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #8f98b8;
+}
+
+.participantsSummary {
+  padding: 14px 16px;
+  font-size: 12px;
+  color: #8f98b8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Scrollable participant list */
+.participantsList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.participantsEmpty {
+  margin: auto;
+  color: #8f98b8;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Individual participant card */
+.participantListCard {
+  padding: 12px;
+  background: #1d2440;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
+.participantListRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.participantListInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.participantListInfo strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Role badge inside participants list */
+.listRoleBadge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Microphone and camera status */
+.participantMediaStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.participantMediaStatus span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mediaOn {
+  color: #4ade80;
+}
+
+.mediaOff {
+  color: #f87171;
+}
+
+.mediaUnknown {
+  color: #94a3b8;
+}
+
+/* Screen sharing status */
+.sharingStatus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #818cf8;
+  font-size: 11px;
+  margin-top: 10px;
+}
+
+/* Individual host controls */
+.individualHostControls {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.individualHostControls button {
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+}
+
+.individualHostControls button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.individualHostControls button:disabled {
+  color: #525d7c;
+}
+
+/* Common host controls */
+.hostControls {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #161b2e;
+}
+
+.hostControls h4 {
+  margin: 0;
+  color: #fbbf24;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.hostControls button {
+  text-transform: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px;
+}
+
+.hostControls button:first-of-type {
+  border-color: #6366f1;
+  color: #a5b4fc;
+}
+
+.hostControls button:disabled {
+  color: #64748b;
+}
+
+.participantsError {
+  margin: 8px 12px;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+/* Active participants toolbar button */
+.activeParticipantsButton {
+  background: #4f46e5 !important;
+}
+
+.activeParticipantsButton:hover {
+  background: #4338ca !important;
+}
+
+/* =====================================
+   PARTICIPANTS PANEL RESPONSIVE
+===================================== */
+
+@media (max-width: 800px) {
+  .participantsPanel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    max-width: 360px;
+    height: 100%;
+    z-index: 11;
+  }
+
+  .participantListCard {
+    padding: 10px;
+  }
+
+  .buttonContainers {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+}

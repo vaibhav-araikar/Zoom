@@ -174,14 +174,38 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Backend par new meeting create karna
+  const createMeeting = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("Please login again");
+      }
+
+      const response = await clientUrl.post(
+        "/create_meeting",
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      return response.data.meetingCode;
+    } catch (error) {
+      console.error(
+        "Create Meeting API error:",
+        error.response?.data || error.message,
+      );
+
+      throw error;
+    }
+  };
+
   const getUserHistory = useCallback(async () => {
     try {
-      const request = await clientUrl.get("/history", {
-        params: {
-          token: localStorage.getItem("token"),
-        },
-      });
-
       return request.data;
     } catch (error) {
       console.error("Get User History API error:", error.response?.data);
@@ -215,6 +239,7 @@ export const AuthProvider = ({ children }) => {
     getUserHistory,
     addToUserHistory,
     updateUserProfile,
+    createMeeting,
   };
 
   return <AuthContext.Provider value={data}>{children}</AuthContext.Provider>;

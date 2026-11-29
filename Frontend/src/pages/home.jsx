@@ -55,7 +55,7 @@ function HomeComponent() {
 
   // let roomId = "123456"; // Replace with actual room ID
 
-  const { userData, handleLogout, updateUserProfile } =
+  const { userData, handleLogout, updateUserProfile, createMeeting } =
     React.useContext(AuthContext);
 
   const userName = userData?.name || "User";
@@ -98,10 +98,28 @@ function HomeComponent() {
   // };
 
   // Generate a unique meeting code
-  const handleNewMeeting = () => {
-    const newMeetingCode = crypto.randomUUID();
+  // Generate a unique meeting code
+  const handleNewMeeting = async () => {
+    if (loading) return;
 
-    handleJoinVideoCall(newMeetingCode);
+    setLoading(true);
+    setError("");
+
+    try {
+      // Backend meeting create karke owner save karega
+      const newMeetingCode = await createMeeting();
+
+      navigate(`/${newMeetingCode}`);
+    } catch (error) {
+      console.error("Create meeting error:", error.message);
+
+      setError(
+        error.response?.data?.message ||
+          "Unable to create meeting. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   // Logout the current user
