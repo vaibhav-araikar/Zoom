@@ -16,6 +16,7 @@ import SendIcon from "@mui/icons-material/Send";
 import PersonIcon from "@mui/icons-material/Person";
 import GroupsIcon from "@mui/icons-material/Groups";
 import ParticipantsPanel from "./ParticipantsPanel";
+import server from "../environment";
 
 // Improve audio quality by enabling echo cancellation, noise suppression, and auto gain control
 const audioConstraints = {
@@ -26,7 +27,8 @@ const audioConstraints = {
 };
 
 // Backend Socket.IO server
-const server_url = "http://localhost:5000";
+const server_url = server;
+// Use the production server URL from environment.js
 
 const connections = {};
 

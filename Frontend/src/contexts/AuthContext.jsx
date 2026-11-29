@@ -1,10 +1,11 @@
 import { createContext, useState, useEffect, useCallback } from "react";
 import axios from "axios";
+import server from "../environment";
 
 export const AuthContext = createContext(null);
 
 const clientUrl = axios.create({
-  baseURL: "http://localhost:5000/api/v1/users",
+  baseURL: `${server}/api/v1/users`,
 });
 
 // Backend se logged in user ki details fetch karna
