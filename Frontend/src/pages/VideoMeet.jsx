@@ -1519,7 +1519,7 @@ export default function VideoMeetComponent() {
               <span className={styles.lobbyLogo}>
                 <VideocamIcon />
               </span>
-              Air Video Call
+              Call Sphere
             </Link>
 
             {!isChecking && !authError && (

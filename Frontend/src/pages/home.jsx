@@ -199,7 +199,7 @@ function HomeComponent() {
             <Videocam />
           </div>
 
-          <h2>Air Video Call</h2>
+          <h2>Call Sphere</h2>
         </div>
 
         <div className="dashboard-user">

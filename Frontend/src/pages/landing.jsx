@@ -78,7 +78,7 @@ export default function Landing() {
       <header className="lnd-nav">
         <Link to="/" className="lnd-brand">
           <span className="lnd-logo" aria-hidden="true" />
-          Air Video Call
+          Call Sphere
         </Link>
         <nav className="lnd-links" aria-label="Main">
           <Link to="/auth" className="lnd-link">
@@ -93,7 +93,7 @@ export default function Landing() {
       <main>
         <section className="lnd-hero">
           <div className="lnd-copy">
-            <h1>Cover the distance with Air Video Call</h1>
+            <h1>Cover the distance with Call Sphere</h1>
             <p className="lnd-sub">
               Clear, face-to-face calls with the people you miss. Start a room,
               share the code, and you're together.
@@ -185,7 +185,7 @@ export default function Landing() {
       </main>
 
       <footer className="lnd-footer">
-        © {new Date().getFullYear()} Air Video Call
+        © {new Date().getFullYear()} Call Sphere
       </footer>
     </div>
   );
