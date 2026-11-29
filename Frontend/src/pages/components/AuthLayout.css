@@ -1,0 +1,1699 @@
+/* =====================================
+   CALLSPHERE AUTHENTICATION
+===================================== */
+
+.cs-auth-page {
+  --cs-background: #080808;
+  --cs-panel: #141416;
+  --cs-input: #1b1b1e;
+
+  --cs-orange: #ff9839;
+  --cs-orange-dark: #ff7b18;
+  --cs-purple: #8246ff;
+
+  --cs-white: #ffffff;
+  --cs-text: #e4e4e7;
+  --cs-muted: #a1a1aa;
+  --cs-border: rgba(255, 255, 255, 0.1);
+
+  width: 100%;
+
+  height: 100vh;
+  height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 24px;
+
+  background:
+    radial-gradient(
+      ellipse at 5% 85%,
+      rgba(255, 152, 57, 0.12),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 95% 5%,
+      rgba(130, 70, 255, 0.15),
+      transparent 40%
+    ),
+    var(--cs-background);
+
+  color: var(--cs-white);
+
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+
+  position: relative;
+  isolation: isolate;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  box-sizing: border-box;
+
+  color-scheme: dark;
+}
+
+.cs-auth-page *,
+.cs-auth-page *::before,
+.cs-auth-page *::after {
+  box-sizing: border-box;
+}
+
+.cs-auth-page button,
+.cs-auth-page input {
+  font-family: inherit;
+}
+
+/* =====================================
+   PAGE BACKGROUND
+===================================== */
+
+.cs-page-glow {
+  position: absolute;
+
+  border-radius: 50%;
+
+  filter: blur(120px);
+
+  pointer-events: none;
+
+  z-index: -1;
+}
+
+.cs-page-glow-orange {
+  width: 350px;
+  height: 350px;
+
+  bottom: 0;
+  left: -180px;
+
+  background: rgba(255, 152, 57, 0.14);
+}
+
+.cs-page-glow-purple {
+  width: 400px;
+  height: 400px;
+
+  top: 0;
+  right: -180px;
+
+  background: rgba(130, 70, 255, 0.16);
+}
+
+/* =====================================
+   MAIN AUTHENTICATION CONTAINER
+===================================== */
+
+.cs-auth-shell {
+  width: 100%;
+  max-width: 1120px;
+
+  min-height: 650px;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+
+  background: var(--cs-panel);
+
+  border: 1px solid var(--cs-border);
+
+  border-radius: 28px;
+
+  box-shadow:
+    0 30px 100px rgba(0, 0, 0, 0.55),
+    0 0 80px rgba(255, 152, 57, 0.04);
+
+  position: relative;
+
+  overflow: hidden;
+
+  flex-shrink: 0;
+
+  /* Center card without clipping on smaller screens */
+  margin-block: auto;
+
+  animation: cs-shell-enter 500ms ease both;
+}
+
+/* =====================================
+   HORIZONTAL SLIDING ANIMATION
+===================================== */
+
+/* Both panels keep their original grid positions */
+
+.cs-auth-form-section {
+  grid-column: 1;
+  grid-row: 1;
+
+  transform: translateX(0);
+}
+
+.cs-auth-art {
+  grid-column: 2;
+  grid-row: 1;
+
+  transform: translateX(0);
+}
+
+/* Login form left, artwork right */
+
+.cs-login-mode .cs-auth-form-section {
+  transform: translateX(0);
+}
+
+.cs-login-mode .cs-auth-art {
+  transform: translateX(0);
+}
+
+/* Register form right, artwork left */
+
+.cs-register-mode .cs-auth-form-section {
+  transform: translateX(100%);
+}
+
+.cs-register-mode .cs-auth-art {
+  transform: translateX(-100%);
+}
+
+/* Smooth movement of both panels */
+
+.cs-auth-art,
+.cs-auth-form-section {
+  min-width: 0;
+
+  transition: transform 750ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Successful login transition */
+
+.cs-auth-leaving {
+  pointer-events: none;
+
+  animation: cs-shell-exit 280ms ease forwards;
+}
+
+/* =====================================
+   ARTWORK PANEL
+===================================== */
+
+.cs-auth-art {
+  display: flex;
+  flex-direction: column;
+
+  justify-content: space-between;
+
+  padding: 38px;
+
+  position: relative;
+  isolation: isolate;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 95% 0%,
+      rgba(130, 70, 255, 0.32),
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 0% 100%,
+      rgba(255, 123, 24, 0.18),
+      transparent 45%
+    ),
+    linear-gradient(145deg, #251307 0%, #160e17 55%, #0d0916 100%);
+
+  z-index: 3;
+}
+
+/* Artwork overlay */
+
+.cs-auth-art::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.06),
+    rgba(0, 0, 0, 0.12) 35%,
+    rgba(0, 0, 0, 0.65)
+  );
+
+  z-index: -1;
+
+  pointer-events: none;
+}
+
+/* =====================================
+   ABSTRACT GRADIENT ARTWORK
+===================================== */
+
+.cs-art-glow {
+  position: absolute;
+
+  width: 340px;
+  height: 340px;
+
+  top: -100px;
+  right: -100px;
+
+  border-radius: 50%;
+
+  background: rgba(255, 123, 24, 0.35);
+
+  filter: blur(85px);
+
+  pointer-events: none;
+
+  z-index: -3;
+
+  animation: cs-glow-pulse 7s ease-in-out infinite;
+}
+
+.cs-art-ribbon {
+  position: absolute;
+
+  border-radius: 48%;
+
+  pointer-events: none;
+
+  z-index: -2;
+}
+
+/* Main orange and purple abstract shape */
+
+.cs-ribbon-one {
+  width: 340px;
+  height: 660px;
+
+  top: -310px;
+  right: -70px;
+
+  background: linear-gradient(
+    155deg,
+    #ffd6ad 0%,
+    #ffad58 16%,
+    #ff7b18 38%,
+    #c14b35 60%,
+    #8246ff 86%,
+    #361966 100%
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+
+  box-shadow:
+    inset 14px 0 35px rgba(255, 217, 167, 0.22),
+    inset -12px -15px 40px rgba(39, 8, 91, 0.25),
+    0 20px 70px rgba(255, 123, 24, 0.15);
+
+  transform: rotate(-35deg);
+
+  animation: cs-ribbon-float-one 12s ease-in-out infinite;
+}
+
+/* Secondary abstract shape */
+
+.cs-ribbon-two {
+  width: 220px;
+  height: 520px;
+
+  top: -60px;
+  right: -150px;
+
+  background: linear-gradient(
+    155deg,
+    #ff9839,
+    #f86a29 25%,
+    #8246ff 70%,
+    #3c1c7d
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  box-shadow:
+    inset 8px 0 20px rgba(255, 255, 255, 0.12),
+    0 15px 45px rgba(130, 70, 255, 0.18);
+
+  transform: rotate(-35deg);
+
+  opacity: 0.8;
+
+  animation: cs-ribbon-float-two 15s ease-in-out infinite;
+}
+
+/* Bottom purple decorative glow */
+
+.cs-ribbon-three {
+  width: 320px;
+  height: 220px;
+
+  left: -190px;
+  bottom: -120px;
+
+  background: rgba(130, 70, 255, 0.7);
+
+  filter: blur(80px);
+
+  transform: rotate(-35deg);
+
+  opacity: 0.45;
+}
+
+/* Decorative dotted pattern */
+
+.cs-art-dots {
+  position: absolute;
+
+  width: 140px;
+  height: 140px;
+
+  top: 110px;
+  left: 20px;
+
+  background-image: radial-gradient(
+    rgba(255, 152, 57, 0.3) 1px,
+    transparent 1px
+  );
+
+  background-size: 17px 17px;
+
+  opacity: 0.3;
+
+  pointer-events: none;
+
+  z-index: -1;
+}
+
+/* =====================================
+   BRAND
+===================================== */
+
+.cs-auth-brand {
+  display: inline-flex;
+
+  align-items: center;
+  align-self: flex-start;
+
+  gap: 12px;
+
+  text-decoration: none;
+
+  color: #ffffff;
+
+  font-size: 24px;
+  font-weight: 750;
+
+  letter-spacing: -0.7px;
+
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease;
+}
+
+.cs-auth-brand:hover {
+  transform: translateY(-2px);
+
+  opacity: 0.9;
+}
+
+.cs-auth-brand strong {
+  color: var(--cs-orange);
+}
+
+.cs-brand-logo {
+  width: 44px;
+  height: 44px;
+
+  display: flex;
+
+  justify-content: center;
+  align-items: center;
+
+  background: linear-gradient(135deg, var(--cs-orange), var(--cs-orange-dark));
+
+  color: #101010;
+
+  border-radius: 12px;
+
+  box-shadow: 0 8px 25px rgba(255, 123, 24, 0.25);
+
+  flex-shrink: 0;
+}
+
+.cs-brand-logo svg {
+  font-size: 29px;
+}
+
+/* =====================================
+   ARTWORK CONTENT
+===================================== */
+
+.cs-art-content {
+  position: relative;
+
+  max-width: 470px;
+
+  margin-top: 75px;
+}
+
+.cs-art-caption {
+  display: block;
+
+  color: var(--cs-orange);
+
+  font-size: 11px;
+  font-weight: 800;
+
+  letter-spacing: 2.2px;
+
+  margin-bottom: 18px;
+}
+
+.cs-art-content h1 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(36px, 3.8vw, 58px);
+
+  line-height: 1.12;
+
+  font-weight: 800;
+
+  letter-spacing: -2px;
+}
+
+.cs-art-content h1 span {
+  display: block;
+
+  margin-top: 4px;
+
+  background: linear-gradient(105deg, #ffb66f, #ff9839 45%, #ff7b18);
+
+  background-clip: text;
+  -webkit-background-clip: text;
+
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.cs-art-content p {
+  max-width: 390px;
+
+  margin: 22px 0 0;
+
+  color: #c1bac7;
+
+  font-size: 15px;
+
+  line-height: 1.75;
+}
+
+/* =====================================
+   PRODUCT FEATURES
+===================================== */
+
+.cs-art-features {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-top: 26px;
+}
+
+.cs-art-features > span {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 8px 11px;
+
+  background: rgba(255, 255, 255, 0.055);
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  border-radius: 20px;
+
+  color: #d6cedb;
+
+  font-size: 11px;
+
+  white-space: nowrap;
+
+  backdrop-filter: blur(12px);
+
+  transition:
+    background 200ms ease,
+    transform 200ms ease;
+}
+
+.cs-art-features > span:hover {
+  background: rgba(255, 152, 57, 0.1);
+
+  transform: translateY(-2px);
+}
+
+.cs-art-features i {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: var(--cs-orange);
+
+  box-shadow: 0 0 10px rgba(255, 152, 57, 0.6);
+}
+
+/* =====================================
+   ARTWORK FOOTER
+===================================== */
+
+.cs-art-footer {
+  display: flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  margin-top: 35px;
+
+  color: #a49bad;
+
+  font-size: 12px;
+}
+
+.cs-online-dot {
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: var(--cs-orange);
+
+  box-shadow: 0 0 12px rgba(255, 152, 57, 0.5);
+
+  animation: cs-glow-pulse 3s ease-in-out infinite;
+}
+
+/* =====================================
+   AUTHENTICATION FORM PANEL
+===================================== */
+
+.cs-auth-form-section {
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 34px 50px;
+
+  background: linear-gradient(145deg, #19191b, #111113);
+
+  position: relative;
+
+  z-index: 2;
+}
+
+.cs-auth-form-content {
+  width: 100%;
+
+  max-width: 390px;
+
+  margin: auto;
+
+  animation: cs-form-enter 650ms ease both;
+}
+
+/* =====================================
+   FORM HEADING
+===================================== */
+
+.cs-auth-heading {
+  margin-bottom: 24px;
+}
+
+.cs-auth-eyebrow {
+  display: block;
+
+  color: var(--cs-orange);
+
+  font-size: 11px;
+
+  font-weight: 800;
+
+  letter-spacing: 1.8px;
+
+  margin-bottom: 10px;
+}
+
+.cs-auth-heading h2 {
+  margin: 0 0 10px;
+
+  color: #ffffff;
+
+  font-size: clamp(32px, 3vw, 42px);
+
+  line-height: 1.15;
+
+  font-weight: 750;
+
+  letter-spacing: -1.5px;
+}
+
+.cs-auth-heading p {
+  margin: 0;
+
+  color: var(--cs-muted);
+
+  font-size: 13px;
+
+  line-height: 1.65;
+}
+
+/* =====================================
+   FORM
+===================================== */
+
+.cs-auth-form {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 15px;
+
+  margin: 0;
+}
+
+.cs-input-group {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 7px;
+
+  min-width: 0;
+}
+
+.cs-input-group > label {
+  color: #e4e4e7;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+/* =====================================
+   INPUTS
+===================================== */
+
+.cs-input-wrapper {
+  width: 100%;
+
+  min-height: 46px;
+
+  display: flex;
+
+  align-items: center;
+
+  background: var(--cs-input);
+
+  border: 1px solid #343438;
+
+  border-radius: 10px;
+
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background 200ms ease;
+}
+
+.cs-input-wrapper:hover {
+  border-color: #56565c;
+}
+
+.cs-input-wrapper:focus-within {
+  background: #202023;
+
+  border-color: var(--cs-orange);
+
+  box-shadow: 0 0 0 3px rgba(255, 152, 57, 0.1);
+}
+
+.cs-input-wrapper input {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 13px 15px;
+
+  background: transparent;
+
+  border: none;
+  outline: none;
+
+  color: #ffffff;
+
+  font-size: 14px;
+
+  border-radius: 10px;
+}
+
+.cs-input-wrapper input::placeholder {
+  color: #85858e;
+
+  opacity: 1;
+}
+
+.cs-input-wrapper input:disabled {
+  opacity: 0.6;
+
+  cursor: not-allowed;
+}
+
+/* Browser autofill appearance */
+
+.cs-input-wrapper input:-webkit-autofill,
+.cs-input-wrapper input:-webkit-autofill:hover,
+.cs-input-wrapper input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+
+  -webkit-box-shadow: 0 0 0 1000px #1b1b1e inset;
+}
+
+/* =====================================
+   PASSWORD TOGGLE
+===================================== */
+
+.cs-password-toggle {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  background: transparent;
+
+  border: none;
+
+  border-radius: 8px;
+
+  color: #96969e;
+
+  cursor: pointer;
+
+  flex-shrink: 0;
+
+  transition:
+    color 200ms ease,
+    background 200ms ease,
+    transform 200ms ease;
+}
+
+.cs-password-toggle svg {
+  font-size: 20px;
+}
+
+.cs-password-toggle:hover {
+  color: var(--cs-orange);
+}
+
+.cs-password-toggle:active {
+  transform: scale(0.88);
+}
+
+.cs-password-toggle:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+}
+
+/* =====================================
+   REMEMBER ME AND FORGOT PASSWORD
+===================================== */
+
+.cs-options-row {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+}
+
+.cs-checkbox {
+  display: flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  color: var(--cs-muted);
+
+  font-size: 12px;
+
+  line-height: 1.5;
+
+  cursor: pointer;
+}
+
+.cs-checkbox input {
+  width: 15px;
+  height: 15px;
+
+  margin: 0;
+
+  flex-shrink: 0;
+
+  accent-color: var(--cs-orange);
+
+  cursor: pointer;
+}
+
+.cs-forgot-link {
+  color: var(--cs-orange);
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  text-decoration: none;
+
+  transition: color 200ms ease;
+}
+
+.cs-forgot-link:hover {
+  color: #ffc18a;
+
+  text-decoration: underline;
+}
+
+/* =====================================
+   PRIMARY BUTTON
+===================================== */
+
+.cs-primary-button {
+  width: 100%;
+
+  min-height: 49px;
+
+  padding: 12px 17px;
+
+  display: flex;
+
+  justify-content: center;
+  align-items: center;
+
+  gap: 10px;
+
+  position: relative;
+
+  background: linear-gradient(110deg, var(--cs-orange), var(--cs-orange-dark));
+
+  border: none;
+
+  border-radius: 10px;
+
+  color: #0a0a0a;
+
+  font-size: 14px;
+
+  font-weight: 750;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  box-shadow: 0 8px 24px rgba(255, 123, 24, 0.16);
+
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    filter 220ms ease;
+}
+
+/* Animated shine on hover */
+
+.cs-primary-button::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  bottom: 0;
+
+  width: 60%;
+
+  left: -100%;
+
+  transform: skewX(-20deg);
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.24),
+    transparent
+  );
+
+  transition: left 600ms ease;
+
+  pointer-events: none;
+}
+
+.cs-primary-button:not(:disabled):hover::before {
+  left: 145%;
+}
+
+.cs-primary-button:not(:disabled):hover {
+  transform: translateY(-2px);
+
+  box-shadow: 0 12px 30px rgba(255, 123, 24, 0.3);
+
+  filter: brightness(1.05);
+}
+
+.cs-primary-button:not(:disabled):active {
+  transform: translateY(0) scale(0.975);
+}
+
+.cs-primary-button:disabled {
+  opacity: 0.7;
+
+  cursor: not-allowed;
+}
+
+.cs-primary-button .cs-button-arrow {
+  position: absolute;
+
+  right: 17px;
+}
+
+.cs-button-arrow {
+  font-size: 20px;
+
+  line-height: 1;
+
+  font-weight: 500;
+
+  transition: transform 220ms ease;
+}
+
+.cs-primary-button:hover .cs-button-arrow,
+.cs-switch-button:hover .cs-button-arrow {
+  transform: translateX(4px);
+}
+
+.cs-register-mode .cs-switch-button:hover .cs-button-arrow {
+  transform: translateX(-4px);
+}
+
+/* =====================================
+   LOADING SPINNER
+===================================== */
+
+.cs-spinner {
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+
+  border: 2px solid rgba(0, 0, 0, 0.2);
+
+  border-top-color: #111111;
+
+  border-radius: 50%;
+
+  animation: cs-spin 750ms linear infinite;
+}
+
+/* =====================================
+   FORM ERRORS
+===================================== */
+
+.cs-input-error {
+  border-color: #ef4444;
+}
+
+.cs-input-error:focus-within {
+  border-color: #ef4444;
+
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.cs-field-error {
+  color: #ff8585;
+
+  font-size: 11px;
+
+  line-height: 1.4;
+}
+
+.cs-auth-error,
+.cs-auth-success {
+  margin: 0;
+
+  padding: 10px 12px;
+
+  border-radius: 8px;
+
+  font-size: 12px;
+
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+
+  animation: cs-message-enter 250ms ease;
+}
+
+.cs-auth-error {
+  color: #fca5a5;
+
+  background: rgba(239, 68, 68, 0.09);
+
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.cs-auth-success {
+  color: #86efac;
+
+  background: rgba(34, 197, 94, 0.09);
+
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+/* =====================================
+   DIVIDER
+===================================== */
+
+.cs-auth-divider {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  margin: 19px 0 14px;
+}
+
+.cs-auth-divider span {
+  flex: 1;
+
+  height: 1px;
+
+  background: #323236;
+}
+
+.cs-auth-divider p {
+  margin: 0;
+
+  color: #8b8b95;
+
+  font-size: 11px;
+
+  white-space: nowrap;
+}
+
+/* =====================================
+   SOCIAL BUTTONS
+===================================== */
+
+.cs-social-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+}
+
+.cs-social-button {
+  min-height: 43px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  background: #1a1a1d;
+
+  border: 1px solid #343438;
+
+  border-radius: 9px;
+
+  color: #e4e4e7;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    background 220ms ease;
+}
+
+.cs-social-button:not(:disabled):hover {
+  background: #232327;
+
+  border-color: #696970;
+
+  transform: translateY(-2px);
+}
+
+.cs-social-button:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.cs-social-button:disabled {
+  opacity: 0.55;
+
+  cursor: not-allowed;
+}
+
+.cs-google-icon {
+  font-size: 19px;
+
+  font-weight: 800;
+
+  color: #4285f4;
+}
+
+.cs-facebook-icon {
+  display: grid;
+
+  place-items: center;
+
+  width: 19px;
+  height: 19px;
+
+  border-radius: 50%;
+
+  background: #1877f2;
+
+  color: #ffffff;
+
+  font-size: 15px;
+
+  font-weight: 800;
+}
+
+/* =====================================
+   LOGIN / REGISTER SWITCH
+===================================== */
+
+.cs-auth-switch {
+  margin-top: 18px;
+
+  text-align: center;
+}
+
+.cs-auth-switch p {
+  margin: 0 0 10px;
+
+  color: var(--cs-muted);
+
+  font-size: 12px;
+}
+
+.cs-switch-button {
+  width: 100%;
+
+  min-height: 44px;
+
+  padding: 11px 15px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  background: rgba(255, 152, 57, 0.035);
+
+  border: 1px solid rgba(255, 152, 57, 0.65);
+
+  border-radius: 9px;
+
+  color: var(--cs-orange);
+
+  text-decoration: none;
+
+  font-size: 13px;
+
+  font-weight: 650;
+
+  transition:
+    transform 220ms ease,
+    background 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.cs-switch-button:hover {
+  background: rgba(255, 152, 57, 0.09);
+
+  border-color: var(--cs-orange);
+
+  box-shadow: 0 6px 25px rgba(255, 152, 57, 0.08);
+
+  transform: translateY(-2px);
+}
+
+.cs-switch-button:active {
+  transform: translateY(0) scale(0.975);
+}
+
+.cs-switch-button[aria-disabled="true"] {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+}
+
+/* =====================================
+   KEYBOARD ACCESSIBILITY
+===================================== */
+
+.cs-auth-page button:focus-visible,
+.cs-auth-page a:focus-visible,
+.cs-auth-page input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--cs-orange);
+
+  outline-offset: 4px;
+}
+
+/* =====================================
+   PAGE FOOTER
+===================================== */
+
+.cs-auth-footer {
+  margin-top: 17px;
+
+  flex-shrink: 0;
+
+  color: #85858e;
+
+  font-size: 11px;
+
+  line-height: 1.6;
+
+  text-align: center;
+}
+
+/* =====================================
+   ANIMATION KEYFRAMES
+===================================== */
+
+@keyframes cs-shell-enter {
+  from {
+    opacity: 0;
+
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+@keyframes cs-shell-exit {
+  from {
+    opacity: 1;
+
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+
+    transform: scale(0.97) translateY(-10px);
+  }
+}
+
+@keyframes cs-form-enter {
+  0% {
+    opacity: 0;
+
+    transform: translateY(12px);
+  }
+
+  35% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+@keyframes cs-ribbon-float-one {
+  0%,
+  100% {
+    transform: rotate(-35deg) translate(0, 0);
+  }
+
+  50% {
+    transform: rotate(-29deg) translate(-16px, 12px);
+  }
+}
+
+@keyframes cs-ribbon-float-two {
+  0%,
+  100% {
+    transform: rotate(-35deg) translateY(0);
+  }
+
+  50% {
+    transform: rotate(-41deg) translateY(18px);
+  }
+}
+
+@keyframes cs-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes cs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cs-message-enter {
+  from {
+    opacity: 0;
+
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+/* =====================================
+   SMALL DESKTOP / LAPTOP
+===================================== */
+
+@media (min-width: 901px) and (max-height: 850px) {
+  .cs-auth-page {
+    padding: 18px 24px 12px;
+  }
+
+  .cs-auth-shell {
+    min-height: 600px;
+  }
+
+  .cs-auth-form-section {
+    padding: 26px 45px;
+  }
+
+  .cs-auth-heading {
+    margin-bottom: 18px;
+  }
+
+  .cs-auth-heading h2 {
+    font-size: 36px;
+  }
+
+  .cs-auth-form {
+    gap: 12px;
+  }
+
+  .cs-input-wrapper {
+    min-height: 43px;
+  }
+
+  .cs-input-wrapper input {
+    padding: 11px 14px;
+  }
+
+  .cs-auth-divider {
+    margin: 15px 0 12px;
+  }
+
+  .cs-auth-switch {
+    margin-top: 14px;
+  }
+}
+
+/* =====================================
+   TABLET / SMALL DESKTOP
+===================================== */
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .cs-auth-art {
+    padding: 30px;
+  }
+
+  .cs-auth-form-section {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .cs-art-content h1 {
+    font-size: 42px;
+
+    letter-spacing: -1.5px;
+  }
+}
+
+/* =====================================
+   MOBILE / VERTICAL LAYOUT
+===================================== */
+
+@media (max-width: 900px) {
+  .cs-auth-page {
+    padding: 20px 16px;
+  }
+
+  .cs-auth-shell {
+    max-width: 560px;
+
+    min-height: 0;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    border-radius: 22px;
+  }
+
+  /* Artwork always above form on mobile */
+
+  .cs-login-mode .cs-auth-art,
+  .cs-register-mode .cs-auth-art {
+    grid-column: 1;
+    grid-row: 1;
+
+    transform: none;
+  }
+
+  .cs-login-mode .cs-auth-form-section,
+  .cs-register-mode .cs-auth-form-section {
+    grid-column: 1;
+    grid-row: 2;
+
+    transform: none;
+  }
+
+  .cs-auth-art,
+  .cs-auth-form-section {
+    transition: none;
+  }
+
+  .cs-auth-art {
+    padding: 26px;
+  }
+
+  .cs-auth-form-section {
+    padding: 30px 28px;
+  }
+
+  .cs-art-content {
+    margin-top: 30px;
+  }
+
+  .cs-art-caption {
+    margin-bottom: 12px;
+
+    font-size: 9px;
+
+    letter-spacing: 1.5px;
+  }
+
+  .cs-art-content h1 {
+    max-width: 400px;
+
+    font-size: 34px;
+
+    letter-spacing: -1.3px;
+  }
+
+  .cs-art-content p {
+    margin-top: 13px;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+  }
+
+  .cs-art-features {
+    display: none;
+  }
+
+  .cs-art-footer {
+    margin-top: 22px;
+
+    font-size: 10px;
+  }
+
+  .cs-brand-logo {
+    width: 35px;
+    height: 35px;
+
+    border-radius: 9px;
+  }
+
+  .cs-brand-logo svg {
+    font-size: 23px;
+  }
+
+  .cs-auth-brand {
+    font-size: 19px;
+  }
+
+  .cs-ribbon-one {
+    width: 240px;
+    height: 460px;
+
+    top: -220px;
+    right: -60px;
+  }
+
+  .cs-ribbon-two {
+    width: 140px;
+    height: 340px;
+
+    top: -15px;
+    right: -90px;
+  }
+
+  .cs-auth-heading h2 {
+    font-size: 34px;
+  }
+
+  .cs-auth-form-content {
+    max-width: 100%;
+
+    animation: cs-form-enter 350ms ease both;
+  }
+
+  .cs-auth-shell {
+    margin-block: auto;
+  }
+}
+
+/* =====================================
+   SMALL MOBILE
+===================================== */
+
+@media (max-width: 420px) {
+  .cs-auth-page {
+    padding: 12px;
+  }
+
+  .cs-auth-shell {
+    border-radius: 17px;
+  }
+
+  .cs-auth-art {
+    padding: 22px;
+  }
+
+  .cs-art-content h1 {
+    font-size: 30px;
+  }
+
+  .cs-auth-form-section {
+    padding: 25px 20px;
+  }
+
+  .cs-auth-heading h2 {
+    font-size: 30px;
+  }
+
+  .cs-auth-heading p {
+    font-size: 12px;
+  }
+
+  .cs-auth-form {
+    gap: 13px;
+  }
+
+  .cs-social-grid {
+    gap: 8px;
+  }
+
+  .cs-social-button {
+    font-size: 11px;
+  }
+
+  .cs-options-row {
+    gap: 8px;
+  }
+
+  .cs-checkbox,
+  .cs-forgot-link {
+    font-size: 11px;
+  }
+
+  /* Prevent automatic zoom on mobile inputs */
+
+  .cs-input-wrapper input {
+    font-size: 16px;
+  }
+}
+
+/* =====================================
+   REDUCED MOTION ACCESSIBILITY
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-auth-page *,
+  .cs-auth-page *::before,
+  .cs-auth-page *::after {
+    animation: none !important;
+
+    transition: none !important;
+  }
+}

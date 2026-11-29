@@ -1,19 +1,17 @@
 import { useContext, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 
-import Button from "@mui/material/Button";
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import TextField from "@mui/material/TextField";
-import VideocamRoundedIcon from "@mui/icons-material/VideocamRounded";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 
-import { GoogleIcon, FacebookIcon } from "./CustomIcons";
 import { AuthContext } from "../../contexts/AuthContext";
-
-import "./SignUp.css";
 
 export default function SignUp() {
   const { handleRegister } = useContext(AuthContext);
+
+  const { busy, setBusy, leaving } = useOutletContext();
+
+  const navigate = useNavigate();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -23,12 +21,22 @@ export default function SignUp() {
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [receiveUpdates, setReceiveUpdates] = useState(false);
+
+  const [registrationError, setRegistrationError] = useState("");
+
+  const [loading, setLoading] = useState(false);
+
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (loading || busy || leaving) return;
 
     setNameError("");
     setEmailError("");
     setPasswordError("");
+    setRegistrationError("");
 
     let isValid = true;
 
@@ -42,8 +50,9 @@ export default function SignUp() {
     if (!email.trim()) {
       setEmailError("Email is required.");
       isValid = false;
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
+    } else if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
       setEmailError("Please enter a valid email address.");
+
       isValid = false;
     }
 
@@ -53,6 +62,7 @@ export default function SignUp() {
       isValid = false;
     } else if (password.length < 6) {
       setPasswordError("Password must be at least 6 characters.");
+
       isValid = false;
     }
 
@@ -60,174 +70,195 @@ export default function SignUp() {
       return;
     }
 
+    setLoading(true);
+    setBusy(true);
+
     try {
       console.log("Sending registration request...");
 
-      const result = await handleRegister(name, email, password);
+      const result = await handleRegister(name.trim(), email.trim(), password);
 
       console.log("Registration successful:", result);
-
-      alert("Account created successfully!");
 
       setName("");
       setEmail("");
       setPassword("");
+
+      // Smooth redirect to sign in after registration
+      navigate("/auth", {
+        replace: true,
+
+        state: {
+          registered: true,
+        },
+      });
     } catch (error) {
       console.error("Registration failed:", error);
 
       const message =
         error.response?.data?.message ||
+        error.message ||
         "Registration failed. Please try again.";
 
-      setEmailError(message);
+      setRegistrationError(message);
+    } finally {
+      setLoading(false);
+      setBusy(false);
     }
   };
 
   return (
-    <div className="signup-page">
-      <div className="signup-glow signup-glow-orange"></div>
-      <div className="signup-glow signup-glow-purple"></div>
-      <div className="signup-glow signup-glow-blue"></div>
+    // Form
+    <form className="cs-auth-form" onSubmit={handleSubmit} noValidate>
+      {/* Name */}
+      <div className="cs-input-group">
+        <label htmlFor="name">Full name</label>
 
-      <div className="signup-circle signup-circle-1"></div>
-      <div className="signup-circle signup-circle-2"></div>
+        <div
+          className={`cs-input-wrapper ${nameError ? "cs-input-error" : ""}`}
+        >
+          <input
+            id="name"
+            name="name"
+            type="text"
+            placeholder="Enter your full name"
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+              setNameError("");
+            }}
+            autoComplete="name"
+            disabled={loading || leaving}
+            aria-invalid={Boolean(nameError)}
+            aria-describedby={nameError ? "name-error" : undefined}
+            required
+          />
+        </div>
 
-      <div className="signup-card">
-        {/* Brand */}
-        <div className="signup-brand">
-          <div className="signup-logo">
-            <VideocamRoundedIcon />
-          </div>
-
-          <span>
-            Air <strong>Video Call</strong>
+        {nameError && (
+          <span id="name-error" className="cs-field-error">
+            {nameError}
           </span>
+        )}
+      </div>
+
+      {/* Email */}
+      <div className="cs-input-group">
+        <label htmlFor="email">Email address</label>
+
+        <div
+          className={`cs-input-wrapper ${emailError ? "cs-input-error" : ""}`}
+        >
+          <input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="your@email.com"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setEmailError("");
+              setRegistrationError("");
+            }}
+            autoComplete="email"
+            disabled={loading || leaving}
+            aria-invalid={Boolean(emailError)}
+            aria-describedby={emailError ? "email-error" : undefined}
+            required
+          />
         </div>
 
-        {/* Heading */}
-        <div className="signup-heading">
-          <div className="signup-small-heading">GET STARTED</div>
+        {emailError && (
+          <span id="email-error" className="cs-field-error">
+            {emailError}
+          </span>
+        )}
+      </div>
 
-          <h1>Create account</h1>
+      {/* Password */}
+      <div className="cs-input-group">
+        <label htmlFor="password">Password</label>
 
-          <p>
-            Create your account and start connecting with the people who matter.
-          </p>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit}>
-          {/* Name */}
-          <div className="signup-input-group">
-            <label htmlFor="name">Full name</label>
-
-            <TextField
-              id="name"
-              name="name"
-              type="text"
-              placeholder="Your name"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setNameError("");
-              }}
-              error={Boolean(nameError)}
-              helperText={nameError}
-              fullWidth
-              autoComplete="name"
-            />
-          </div>
-
-          {/* Email */}
-          <div className="signup-input-group">
-            <label htmlFor="email">Email address</label>
-
-            <TextField
-              id="email"
-              name="email"
-              type="email"
-              placeholder="your@email.com"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setEmailError("");
-              }}
-              error={Boolean(emailError)}
-              helperText={emailError}
-              fullWidth
-              autoComplete="email"
-            />
-          </div>
-
-          {/* Password */}
-          <div className="signup-input-group">
-            <label htmlFor="password">Password</label>
-
-            <TextField
-              id="password"
-              name="password"
-              type="password"
-              placeholder="At least 6 characters"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                setPasswordError("");
-              }}
-              error={Boolean(passwordError)}
-              helperText={passwordError}
-              fullWidth
-              autoComplete="new-password"
-            />
-          </div>
-
-          {/* Checkbox */}
-          <FormControlLabel
-            className="signup-checkbox"
-            control={<Checkbox />}
-            label="I want to receive updates via email."
+        <div
+          className={`cs-input-wrapper ${
+            passwordError ? "cs-input-error" : ""
+          }`}
+        >
+          <input
+            id="password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            placeholder="At least 6 characters"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setPasswordError("");
+            }}
+            autoComplete="new-password"
+            disabled={loading || leaving}
+            aria-invalid={Boolean(passwordError)}
+            aria-describedby={passwordError ? "password-error" : undefined}
+            required
           />
 
-          {/* Signup button */}
-          <Button type="submit" fullWidth className="signup-button">
-            <span>CREATE ACCOUNT</span>
-            <span className="signup-arrow">→</span>
-          </Button>
-        </form>
-
-        {/* Divider */}
-        <div className="signup-divider">
-          <span></span>
-          <p>or</p>
-          <span></span>
-        </div>
-
-        {/* Social buttons */}
-        <div className="signup-social">
           <button
             type="button"
-            className="signup-social-button"
-            onClick={() => console.log("Google signup")}
+            className="cs-password-toggle"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            disabled={loading || leaving}
+            onClick={() => setShowPassword(!showPassword)}
           >
-            <GoogleIcon />
-            <span>CONTINUE WITH GOOGLE</span>
-          </button>
-
-          <button
-            type="button"
-            className="signup-social-button"
-            onClick={() => console.log("Facebook signup")}
-          >
-            <FacebookIcon />
-            <span>CONTINUE WITH FACEBOOK</span>
+            {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
           </button>
         </div>
 
-        {/* Login */}
-        <div className="already-account">
-          Already have an account?
-          <Link to="/auth">Sign in</Link>
-        </div>
+        {passwordError && (
+          <span id="password-error" className="cs-field-error">
+            {passwordError}
+          </span>
+        )}
       </div>
-    </div>
+
+      {/* Checkbox */}
+      <label className="cs-checkbox">
+        <input
+          type="checkbox"
+          checked={receiveUpdates}
+          onChange={(e) => setReceiveUpdates(e.target.checked)}
+          disabled={loading || leaving}
+        />
+
+        <span>I want to receive updates via email.</span>
+      </label>
+
+      {/* Error message */}
+      {registrationError && (
+        <p className="cs-auth-error" role="alert">
+          {registrationError}
+        </p>
+      )}
+
+      {/* Signup button */}
+      <button
+        type="submit"
+        className="cs-primary-button"
+        disabled={loading || busy || leaving}
+      >
+        {loading ? (
+          <>
+            <span className="cs-spinner"></span>
+
+            <span>Creating account...</span>
+          </>
+        ) : (
+          <>
+            <span>Create account</span>
+
+            <span className="cs-button-arrow">→</span>
+          </>
+        )}
+      </button>
+    </form>
   );
 }
