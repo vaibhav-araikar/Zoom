@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AuthContext } from "../contexts/AuthContext";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button, IconButton, TextField, Badge, Avatar } from "@mui/material";
@@ -94,7 +94,7 @@ export default function VideoMeetComponent() {
 
   // chat refs
   const chatEndRef = useRef(null);
-  const showModalRef = useRef(true);
+  const showModalRef = useRef(false);
 
   // =====================================
   // STATE
@@ -120,6 +120,13 @@ export default function VideoMeetComponent() {
   // Meeting ke sabhi participants ki details
   const [participants, setParticipants] = useState([]);
 
+  // Socket ID se participant ki details jaldi find karna (O(1) average lookup)
+  const participantById = useMemo(() => {
+    return new Map(
+      participants.map((participant) => [participant.socketId, participant]),
+    );
+  }, [participants]);
+
   // Participants panel open aur close karne ke liye
   const [showParticipants, setShowParticipants] = useState(false);
 
@@ -138,7 +145,7 @@ export default function VideoMeetComponent() {
   const [profilePic, setProfilePic] = useState("");
 
   const [newMessages, setNewMessages] = useState(0);
-  const [showModal, setShowModal] = useState(true);
+  const [showModal, setShowModal] = useState(false);
 
   // chat
   const [messages, setMessages] = useState([]);
@@ -624,7 +631,7 @@ export default function VideoMeetComponent() {
 
       setParticipants(participantList);
 
-      console.log("Meeting participants:", participantList);
+      console.log("Meeting participant count:", participantList.length);
     });
 
     // =====================================
@@ -1472,7 +1479,7 @@ export default function VideoMeetComponent() {
   // Participant ka name aur role show karna
   const renderParticipantLabel = (socketId, isMe = false) => {
     const participant =
-      participants.find((user) => user.socketId === socketId) ||
+      participantById.get(socketId) ||
       (isMe ? meetingIdentityRef.current : null);
 
     const participantName = participant?.displayName || "Connecting...";
@@ -1502,6 +1509,25 @@ export default function VideoMeetComponent() {
     );
   };
 
+  // Camera off hone par video element ko remove kiye bina avatar show karna
+  const renderCameraPlaceholder = (socketId, isMe = false) => {
+    const participant = participantById.get(socketId);
+    const cameraOff = isMe
+      ? !video && !screen
+      : participant?.cameraOn === false && !participant.screenSharing;
+
+    if (!cameraOff) return null;
+
+    const name = participant?.displayName || (isMe ? username : "Participant");
+
+    return (
+      <div className={styles.cameraOffAvatar} aria-hidden="true">
+        <strong>{name.charAt(0).toUpperCase() || "?"}</strong>
+        <span>Camera off</span>
+      </div>
+    );
+  };
+
   // =====================================
   // COMPONENT
   // =====================================
@@ -1519,7 +1545,9 @@ export default function VideoMeetComponent() {
               <span className={styles.lobbyLogo}>
                 <VideocamIcon />
               </span>
-              Call Sphere
+              <span>
+                Call<strong>Sphere</strong>
+              </span>
             </Link>
 
             {!isChecking && !authError && (
@@ -1552,7 +1580,8 @@ export default function VideoMeetComponent() {
                     <div className={styles.lobbyProfile}>
                       <Avatar
                         sx={{
-                          bgcolor: "#6366f1",
+                          bgcolor: "var(--primary-soft)",
+                          color: "var(--primary)",
                           width: 48,
                           height: 48,
                         }}
@@ -1622,7 +1651,7 @@ export default function VideoMeetComponent() {
                   <p
                     role="alert"
                     style={{
-                      color: "#dc2626",
+                      color: "var(--danger)",
                     }}
                   >
                     {joinError}
@@ -1652,7 +1681,8 @@ export default function VideoMeetComponent() {
                     <div className={styles.lobbyCameraPlaceholder}>
                       <Avatar
                         sx={{
-                          bgcolor: "#6366f1",
+                          bgcolor: "var(--primary-soft)",
+                          color: "var(--primary)",
                           width: 64,
                           height: 64,
                           fontSize: 28,
@@ -1722,6 +1752,22 @@ export default function VideoMeetComponent() {
         // MEETING: video stage on the left, chat panel on the right
         <div className={styles.meetVideoContainer}>
           <div className={styles.stage}>
+            <header className={styles.meetingHeader}>
+              <div className={styles.meetingHeaderBrand}>
+                <span className={styles.lobbyLogo}>
+                  <VideocamIcon />
+                </span>
+                <span>
+                  Call<strong>Sphere</strong>
+                </span>
+              </div>
+              <div className={styles.meetingHeaderInfo}>
+                <span>{participants.length} participants</span>
+                <span className={styles.meetingHeaderCode} title={meetingCode}>
+                  {meetingCode}
+                </span>
+              </div>
+            </header>
             {/* Other users' videos */}
             <div className={styles.conferenceView}>
               {videos.length === 0 && (
@@ -1749,6 +1795,8 @@ export default function VideoMeetComponent() {
                     }}
                   />
 
+                  {renderCameraPlaceholder(video.socketId)}
+
                   {/* Remote participant ka name aur role */}
                   {renderParticipantLabel(video.socketId)}
                 </div>
@@ -1765,6 +1813,8 @@ export default function VideoMeetComponent() {
                 playsInline
               />
 
+              {renderCameraPlaceholder(socketIdRef.current, true)}
+
               {/* Apna meeting name aur role */}
               {renderParticipantLabel(socketIdRef.current, true)}
             </div>
@@ -1777,11 +1827,9 @@ export default function VideoMeetComponent() {
                 className={`${styles.controlBtn} ${
                   video ? "" : styles.controlOff
                 }`}
-                style={{
-                  color: "white",
-                }}
                 title={video ? "Turn camera off" : "Turn camera on"}
                 aria-label="Toggle camera"
+                aria-pressed={video}
               >
                 {video === true ? <VideocamIcon /> : <VideocamOffIcon />}
               </IconButton>
@@ -1792,11 +1840,9 @@ export default function VideoMeetComponent() {
                 className={`${styles.controlBtn} ${
                   audio ? "" : styles.controlOff
                 }`}
-                style={{
-                  color: "white",
-                }}
                 title={audio ? "Mute microphone" : "Unmute microphone"}
                 aria-label="Toggle microphone"
+                aria-pressed={audio}
               >
                 {audio === true ? <MicIcon /> : <MicOffIcon />}
               </IconButton>
@@ -1805,10 +1851,8 @@ export default function VideoMeetComponent() {
               {screenAvailable === true ? (
                 <IconButton
                   onClick={handleScreen}
-                  className={styles.controlBtn}
-                  style={{
-                    color: "white",
-                  }}
+                  className={`${styles.controlBtn} ${screen ? styles.activeParticipantsButton : ""}`}
+                  aria-pressed={screen}
                   title={screen ? "Stop screen sharing" : "Share screen"}
                   aria-label="Toggle screen sharing"
                 >
@@ -1825,7 +1869,7 @@ export default function VideoMeetComponent() {
               {/* View all meeting participants */}
               <Badge
                 badgeContent={participants.length}
-                max={99}
+                max={1000}
                 color="primary"
               >
                 <IconButton
@@ -1833,11 +1877,8 @@ export default function VideoMeetComponent() {
                   className={`${styles.controlBtn} ${
                     showParticipants ? styles.activeParticipantsButton : ""
                   }`}
-                  style={{
-                    color: "white",
-                  }}
                   title="View participants"
-                  aria-label="View participants"
+                  aria-label={`View participants (${participants.length})`}
                   aria-expanded={showParticipants}
                 >
                   <GroupsIcon />
@@ -1848,10 +1889,8 @@ export default function VideoMeetComponent() {
               <Badge badgeContent={newMessages} max={999} color="warning">
                 <IconButton
                   onClick={handleChat}
-                  className={styles.controlBtn}
-                  style={{
-                    color: "white",
-                  }}
+                  className={`${styles.controlBtn} ${showModal ? styles.activeParticipantsButton : ""}`}
+                  aria-expanded={showModal}
                   title="Chat"
                   aria-label="Toggle chat"
                 >
@@ -1884,7 +1923,17 @@ export default function VideoMeetComponent() {
           {showModal ? (
             <div className={styles.chatRoom}>
               <div className={styles.chatContainer}>
-                <div className={styles.chatHeader}>Chat Room</div>
+                <div className={styles.chatHeader}>
+                  <span>Meeting chat</span>
+                  <button
+                    type="button"
+                    className={styles.panelCloseButton}
+                    onClick={handleChat}
+                    aria-label="Close chat"
+                  >
+                    ×
+                  </button>
+                </div>
 
                 {/* messages: oldest on top, newest at the bottom */}
                 <div className={styles.chattingArea}>
@@ -1908,7 +1957,8 @@ export default function VideoMeetComponent() {
                         sx={{
                           width: 32,
                           height: 32,
-                          bgcolor: "#4f5b8a",
+                          bgcolor: "var(--primary-soft)",
+                          color: "var(--primary)",
                         }}
                       >
                         <PersonIcon fontSize="small" />
@@ -1945,28 +1995,28 @@ export default function VideoMeetComponent() {
                     onKeyDown={handleChatKeyDown}
                     sx={{
                       "& .MuiInputBase-root": {
-                        color: "#e9ecf6",
+                        color: "var(--text-primary)",
                       },
 
                       "& textarea": {
-                        color: "#e9ecf6",
-                        caretColor: "#e9ecf6",
+                        color: "var(--text-primary)",
+                        caretColor: "var(--text-primary)",
                       },
 
                       "& .MuiInputLabel-root": {
-                        color: "#8f98b8",
+                        color: "var(--text-secondary)",
                       },
 
                       "& .MuiInputLabel-root.Mui-focused": {
-                        color: "#4f8cff",
+                        color: "var(--primary)",
                       },
 
                       "& .MuiOutlinedInput-notchedOutline": {
-                        borderColor: "rgba(255,255,255,0.18)",
+                        borderColor: "var(--border)",
                       },
 
                       "&:hover .MuiOutlinedInput-notchedOutline": {
-                        borderColor: "rgba(255,255,255,0.35)",
+                        borderColor: "var(--primary)",
                       },
                     }}
                   />
@@ -1975,7 +2025,9 @@ export default function VideoMeetComponent() {
                     onClick={sendMessage}
                     disabled={!message.trim()}
                     style={{
-                      color: message.trim() ? "#4f8cff" : "#5b6382",
+                      color: message.trim()
+                        ? "var(--primary)"
+                        : "var(--text-secondary)",
                     }}
                     aria-label="Send message"
                   >

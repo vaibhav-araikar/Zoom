@@ -2,17 +2,16 @@
    TOKENS
 ===================================== */
 .root {
-  --bg: #0e1220;
-  --panel: #161b2e;
-  --panel-2: #1d2440;
+  --bg: var(--background);
+  --panel: var(--surface);
+  --panel-2: var(--surface-elevated);
   --line: rgba(255, 255, 255, 0.08);
-  --text: #e9ecf6;
-  --muted: #8f98b8;
-  --accent: #4f8cff;
-  --danger: #e5484d;
-  --mine: #1f3a6e;
-  --theirs: #262e4d;
-  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  --text: var(--text-primary);
+  --muted: var(--text-secondary);
+  --accent: var(--primary);
+  --mine: var(--primary-soft);
+  --theirs: var(--surface-elevated);
+  font-family: var(--font-family);
 }
 
 /* =====================================
@@ -21,9 +20,9 @@
 /* Lobby page - meeting aur chat ki styling se alag classes */
 .lobbyContainer {
   min-height: 100vh;
-  background: #f5f6fc;
-  color: #1e293b;
-  font-family: Arial, sans-serif;
+  background: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-family);
 }
 
 .lobbyContainer * {
@@ -37,8 +36,8 @@
   justify-content: space-between;
   gap: 16px;
   padding: 18px 6%;
-  background: white;
-  border-bottom: 1px solid #e5e7eb;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .lobbyBrand {
@@ -46,7 +45,7 @@
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: #1e293b;
+  color: var(--text-primary);
   font-size: 20px;
   font-weight: 700;
 }
@@ -57,14 +56,14 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #6366f1;
-  color: white;
+  background: var(--primary);
+  color: var(--text-primary);
   flex-shrink: 0;
 }
 
 .lobbyAccountType {
-  background: #ede9fe;
-  color: #4338ca;
+  background: var(--primary-soft);
+  color: var(--primary-hover);
   padding: 8px 12px;
   border-radius: 20px;
   font-size: 13px;
@@ -84,11 +83,11 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 40px;
   align-items: center;
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 24px;
   padding: 36px;
-  box-shadow: 0 16px 50px rgba(30, 41, 59, 0.07);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.3);
 }
 
 .lobbyForm {
@@ -100,20 +99,20 @@
 }
 
 .lobbyEyebrow {
-  color: #4f46e5;
+  color: var(--primary-hover);
   font-size: 12px;
   font-weight: bold;
   letter-spacing: 1.5px;
 }
 
 .lobbyMeetingCode {
-  color: #64748b;
+  color: var(--text-secondary);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
 
 .lobbyMeetingCode strong {
-  color: #334155;
+  color: var(--text-primary);
 }
 
 .lobbyForm h2 {
@@ -125,7 +124,7 @@
 
 .lobbyForm p {
   margin: 0;
-  color: #64748b;
+  color: var(--text-secondary);
   line-height: 1.6;
 }
 
@@ -135,8 +134,8 @@
   align-items: center;
   gap: 12px;
   padding: 16px;
-  border: 1px solid #e0e7ff;
-  background: #f5f3ff;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
   border-radius: 12px;
   overflow-wrap: anywhere;
 }
@@ -145,11 +144,11 @@
   display: block;
   margin-top: 5px;
   font-size: 13px;
-  color: #15803d;
+  color: var(--success);
 }
 
 .lobbyForm .lobbyJoinButton {
-  background: #6366f1;
+  background: var(--primary);
   border-radius: 10px;
   padding: 12px;
   text-transform: none;
@@ -158,12 +157,12 @@
 }
 
 .lobbyForm .lobbyJoinButton:hover {
-  background: #4f46e5;
+  background: var(--primary-hover);
 }
 
 .lobbyForm .lobbyJoinButton:disabled {
-  background: #e2e8f0;
-  color: #64748b;
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
 }
 
 .lobbyForm .lobbyNote {
@@ -178,7 +177,7 @@
 .lobbyVideoFrame {
   position: relative;
   aspect-ratio: 4 / 3;
-  background: #111827;
+  background: var(--background);
   border-radius: 18px;
   overflow: hidden;
 }
@@ -199,8 +198,8 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  background: #111827;
-  color: #cbd5e1;
+  background: var(--background);
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
@@ -210,7 +209,7 @@
   left: 12px;
   padding: 6px 10px;
   background: rgba(0, 0, 0, 0.65);
-  color: white;
+  color: var(--text-primary);
   border-radius: 6px;
   font-size: 12px;
 }
@@ -227,14 +226,14 @@
 .lobbyControls .lobbyControlOff {
   width: 48px;
   height: 48px;
-  border: 1px solid #e2e8f0;
-  background: #f1f5f9;
-  color: #334155;
+  border: 1px solid var(--surface-elevated);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
 }
 
 .lobbyControls .lobbyControlOff {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--danger);
 }
 
 .lobbyControls button:disabled {
@@ -243,7 +242,7 @@
 
 .lobbyPreviewHint {
   text-align: center;
-  color: #64748b;
+  color: var(--text-secondary);
   font-size: 12px;
   margin: 14px 0 0;
 }
@@ -286,11 +285,11 @@
   position: relative;
   height: 100vh;
   width: 100%;
-  background: var(--bg, #0e1220);
+  background: var(--bg, var(--background));
   overflow: hidden;
   display: flex;
-  color: #e9ecf6;
-  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  color: var(--text-primary);
+  font-family: var(--font-family);
 }
 
 /* stage = everything except the chat panel */
@@ -335,13 +334,13 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: #8f98b8;
+  color: var(--text-secondary);
   text-align: center;
 }
 
 .emptyState h3 {
   margin: 0;
-  color: #e9ecf6;
+  color: var(--text-primary);
   font-weight: 600;
 }
 
@@ -371,7 +370,7 @@
   align-items: center;
   gap: 12px;
   padding: 8px 16px;
-  background: rgba(22, 27, 46, 0.92);
+  background: var(--surface);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 999px;
   backdrop-filter: blur(8px);
@@ -388,16 +387,16 @@
 }
 
 .controlOff {
-  background: rgba(229, 72, 77, 0.25) !important;
+  background: rgba(239, 68, 68, 0.15) !important;
 }
 
 .endCallBtn {
-  background: #e5484d !important;
-  color: white !important;
+  background: var(--danger) !important;
+  color: var(--text-primary) !important;
 }
 
 .endCallBtn:hover {
-  background: #c9373c !important;
+  background: var(--danger-hover) !important;
 }
 
 /* =====================================
@@ -407,8 +406,8 @@
   width: 340px;
   height: 100%;
   flex-shrink: 0;
-  background-color: #161b2e;
-  color: #e9ecf6;
+  background-color: var(--surface);
+  color: var(--text-primary);
   border-left: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
@@ -444,7 +443,7 @@
 
 .chatEmpty {
   margin: auto;
-  color: #8f98b8;
+  color: var(--text-secondary);
   font-size: 13px;
   text-align: center;
 }
@@ -478,19 +477,19 @@
 }
 
 .msgMine .msgBubble {
-  background: #1f3a6e;
+  background: var(--primary-soft);
   border-bottom-left-radius: 4px;
 }
 
 .msgOther .msgBubble {
-  background: #262e4d;
+  background: var(--surface-elevated);
   border-bottom-right-radius: 4px;
 }
 
 .msgSender {
   font-size: 12px;
   font-weight: 700;
-  color: #7fb0ff;
+  color: var(--primary);
   margin-bottom: 2px;
 }
 
@@ -506,7 +505,7 @@
   display: block;
   text-align: right;
   font-size: 10px;
-  color: #9aa3c4;
+  color: var(--text-secondary);
   margin-top: 4px;
 }
 
@@ -517,7 +516,7 @@
   gap: 8px;
   padding: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: #161b2e;
+  background: var(--surface);
 }
 
 .chatInputBar > div:first-child {
@@ -525,11 +524,11 @@
 }
 
 .chatInputBar input {
-  color: #e9ecf6 !important;
+  color: var(--text-primary) !important;
 }
 
 .chatInputBar label {
-  color: #8f98b8 !important;
+  color: var(--text-secondary) !important;
 }
 
 .chatInputBar fieldset {
@@ -604,7 +603,7 @@
   padding: 6px 12px;
   border-radius: 7px;
   background: rgba(0, 0, 0, 0.72);
-  color: #ffffff;
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
   overflow: hidden;
@@ -630,20 +629,20 @@
 
 /* Host badge */
 .hostRole {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--primary);
+  color: var(--text-on-primary);
 }
 
 /* Registered member badge */
 .memberRole {
-  background: #e0e7ff;
-  color: #4338ca;
+  background: var(--border);
+  color: var(--primary-hover);
 }
 
 /* Guest badge */
 .guestRole {
-  background: #e2e8f0;
-  color: #475569;
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
 }
 
 /* My own video container */
@@ -724,8 +723,8 @@
 
 .participantsPanel {
   width: 360px;
-  background: #161b2e;
-  color: #e9ecf6;
+  background: var(--surface);
+  color: var(--text-primary);
 }
 
 .participantsHeader {
@@ -743,27 +742,27 @@
 }
 
 .participantsHeading > svg {
-  color: #818cf8;
+  color: var(--primary);
 }
 
 .participantsHeading h3 {
   margin: 0;
   font-size: 17px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .participantsHeading span {
   display: block;
   margin-top: 4px;
   font-size: 12px;
-  color: #8f98b8;
+  color: var(--text-secondary);
 }
 
 .participantsSummary {
   padding: 14px 16px;
   font-size: 12px;
-  color: #8f98b8;
+  color: var(--text-secondary);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -780,7 +779,7 @@
 
 .participantsEmpty {
   margin: auto;
-  color: #8f98b8;
+  color: var(--text-secondary);
   font-size: 13px;
   text-align: center;
 }
@@ -788,7 +787,7 @@
 /* Individual participant card */
 .participantListCard {
   padding: 12px;
-  background: #1d2440;
+  background: var(--surface-elevated);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
 }
@@ -808,7 +807,7 @@
   display: block;
   margin-bottom: 6px;
   font-size: 13px;
-  color: #ffffff;
+  color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -837,15 +836,15 @@
 }
 
 .mediaOn {
-  color: #4ade80;
+  color: var(--success);
 }
 
 .mediaOff {
-  color: #f87171;
+  color: var(--danger);
 }
 
 .mediaUnknown {
-  color: #94a3b8;
+  color: var(--text-secondary);
 }
 
 /* Screen sharing status */
@@ -853,7 +852,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #818cf8;
+  color: var(--primary);
   font-size: 11px;
   margin-top: 10px;
 }
@@ -871,7 +870,7 @@
 
 .individualHostControls button {
   background: rgba(255, 255, 255, 0.06);
-  color: #cbd5e1;
+  color: var(--text-secondary);
 }
 
 .individualHostControls button:hover {
@@ -879,7 +878,7 @@
 }
 
 .individualHostControls button:disabled {
-  color: #525d7c;
+  color: var(--text-muted);
 }
 
 /* Common host controls */
@@ -889,12 +888,12 @@
   flex-direction: column;
   gap: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: #161b2e;
+  background: var(--surface);
 }
 
 .hostControls h4 {
   margin: 0;
-  color: #fbbf24;
+  color: var(--primary);
   font-size: 13px;
   letter-spacing: 0.5px;
 }
@@ -908,12 +907,12 @@
 }
 
 .hostControls button:first-of-type {
-  border-color: #6366f1;
-  color: #a5b4fc;
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .hostControls button:disabled {
-  color: #64748b;
+  color: var(--text-secondary);
 }
 
 .participantsError {
@@ -921,17 +920,17 @@
   padding: 10px;
   border-radius: 8px;
   font-size: 12px;
-  color: #fca5a5;
+  color: var(--danger);
   background: rgba(239, 68, 68, 0.12);
 }
 
 /* Active participants toolbar button */
 .activeParticipantsButton {
-  background: #4f46e5 !important;
+  background: var(--primary-hover) !important;
 }
 
 .activeParticipantsButton:hover {
-  background: #4338ca !important;
+  background: var(--primary-hover) !important;
 }
 
 /* =====================================
@@ -963,161 +962,738 @@
    CALLSPHERE UNIFIED MEETING THEME
 ===================================== */
 
-.meetVideoContainer,
-.lobbyContainer {
+/* =====================================
+   CALLSPHERE MEETING UI - FINAL THEME
+===================================== */
+
+.root {
+  --bg: var(--background);
+  --panel: var(--surface);
+  --panel-2: var(--surface-elevated);
+  --line: var(--border);
+  --text: var(--text-primary);
+  --muted: var(--text-secondary);
+  --accent: var(--primary);
+  --mine: var(--primary-soft);
+  --theirs: var(--surface-elevated);
+  font-family: var(--font-family);
+}
+
+.lobbyContainer,
+.meetVideoContainer {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   background: var(--background);
   color: var(--text-primary);
+  color-scheme: dark;
+  font-family: var(--font-family);
 }
 
-.lobbyHeader,
-.lobbyCard,
-.chatRoom,
-.chatInputBar,
-.participantsPanel,
-.hostControls {
-  background: var(--surface);
+.lobbyContainer *,
+.meetVideoContainer * {
+  box-sizing: border-box;
+}
+
+.lobbyContainer {
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse at 90% 0%, var(--primary-soft), transparent 45%),
+    var(--background);
+}
+
+.lobbyHeader {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 76px;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+
+.lobbyBrand {
   color: var(--text-primary);
-  border-color: var(--border);
 }
-
-.lobbyBrand,
-.lobbyForm h2,
-.lobbyProfile strong,
-.lobbyMeetingCode strong {
-  color: var(--text-primary);
+.lobbyBrand strong {
+  color: var(--primary);
 }
-
-.lobbyLogo,
-.lobbyForm .lobbyJoinButton {
-  background: var(--primary);
+.lobbyLogo {
+  background: linear-gradient(
+    135deg,
+    var(--primary-light),
+    var(--primary-hover)
+  );
   color: var(--text-on-primary);
+  box-shadow: var(--shadow-primary);
 }
-
-.lobbyForm .lobbyJoinButton:hover {
-  background: var(--primary-hover);
-}
-
-.lobbyAccountType,
-.lobbyProfile {
+.lobbyAccountType {
   background: var(--primary-soft);
   color: var(--primary);
-  border-color: var(--border);
+  border: 1px solid var(--border);
 }
-
-.lobbyEyebrow,
-.participantsHeading > svg,
-.sharingStatus,
-.msgSender {
+.lobbyMain {
+  padding: clamp(24px, 5vw, 64px) 24px;
+}
+.lobbyCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  animation: meetingEnter 400ms ease both;
+}
+.lobbyEyebrow {
   color: var(--primary);
 }
-
-.lobbyForm p,
-.lobbyMeetingCode,
-.lobbyPreviewHint,
-.participantsSummary,
-.chatEmpty,
-.emptyState,
-.msgTime {
-  color: var(--text-secondary);
-}
-
-.lobbyVideoFrame,
-.lobbyCameraPlaceholder {
-  background: var(--surface-elevated);
-}
-
-.lobbyContainer :global(.MuiOutlinedInput-root) {
-  background: var(--input-background);
+.lobbyForm h2,
+.lobbyMeetingCode strong,
+.lobbyProfile strong {
   color: var(--text-primary);
 }
-
-.lobbyContainer :global(.MuiOutlinedInput-notchedOutline) {
-  border-color: var(--border);
-}
-
-.lobbyContainer :global(.MuiInputLabel-root) {
+.lobbyForm p,
+.lobbyMeetingCode,
+.lobbyPreviewHint {
   color: var(--text-secondary);
 }
+.lobbyMeetingCode {
+  padding: 12px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+}
+.lobbyProfile {
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+.lobbyProfile > div:last-child span {
+  color: var(--success);
+}
+.lobbyForm p[role="alert"] {
+  color: var(--danger);
+}
+.lobbyForm .lobbyJoinButton {
+  min-height: 50px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+  color: var(--text-on-primary);
+  border-radius: var(--radius-medium);
+  font-weight: 700;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+.lobbyForm .lobbyJoinButton:not(:disabled):hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-primary);
+}
+.lobbyForm .lobbyJoinButton:disabled {
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  opacity: 0.65;
+}
+.lobbyVideoFrame {
+  background: var(--background);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+.lobbyCameraPlaceholder {
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+}
+.lobbyPreviewLabel {
+  color: var(--text-primary);
+}
+.lobbyControls .lobbyControl,
+.lobbyControls .lobbyControlOff {
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--primary);
+  transition:
+    background 200ms ease,
+    transform 200ms ease;
+}
+.lobbyControls .lobbyControl:not(:disabled):hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+.lobbyControls .lobbyControlOff {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--danger);
+}
+.lobbyControls .lobbyControlOff:not(:disabled):hover {
+  background: rgba(239, 68, 68, 0.24);
+}
 
+/* Material UI inputs in lobby and chat */
+.lobbyContainer :global(.MuiOutlinedInput-root),
+.chatInputBar :global(.MuiOutlinedInput-root) {
+  background: var(--input-background);
+  color: var(--text-primary);
+  border-radius: var(--radius-medium);
+}
+.lobbyContainer :global(.MuiOutlinedInput-notchedOutline),
+.chatInputBar :global(.MuiOutlinedInput-notchedOutline) {
+  border-color: var(--border);
+}
 .lobbyContainer
-  :global(.Mui-focused)
+  :global(.MuiOutlinedInput-root):hover
+  :global(.MuiOutlinedInput-notchedOutline),
+.lobbyContainer
+  :global(.MuiOutlinedInput-root.Mui-focused)
+  :global(.MuiOutlinedInput-notchedOutline),
+.chatInputBar
+  :global(.MuiOutlinedInput-root):hover
+  :global(.MuiOutlinedInput-notchedOutline),
+.chatInputBar
+  :global(.MuiOutlinedInput-root.Mui-focused)
   :global(.MuiOutlinedInput-notchedOutline) {
   border-color: var(--primary);
 }
+.lobbyContainer :global(.MuiInputLabel-root),
+.lobbyContainer :global(.MuiFormHelperText-root),
+.chatInputBar :global(.MuiInputLabel-root) {
+  color: var(--text-secondary);
+}
+.lobbyContainer :global(.MuiInputLabel-root.Mui-focused),
+.chatInputBar :global(.MuiInputLabel-root.Mui-focused) {
+  color: var(--primary);
+}
 
-.lobbyControls .lobbyControl {
-  background: var(--surface-elevated);
+/* Meeting header and stage */
+.meetVideoContainer {
+  min-height: 0;
+  overflow: hidden;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.meetingHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.meetingHeaderBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-weight: 700;
+}
+.meetingHeaderBrand strong {
+  color: var(--primary);
+}
+.meetingHeaderInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.meetingHeaderCode {
+  display: block;
+  max-width: min(32vw, 300px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.conferenceView {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  padding: 16px 16px 178px;
+  overflow-y: auto;
+}
+.emptyState {
+  width: 100%;
+  height: auto;
+  min-height: 160px;
+  padding: 24px;
+  color: var(--text-secondary);
+}
+.emptyState h3 {
   color: var(--text-primary);
+}
+.participantTile,
+.meetUserVideo,
+.localParticipantTile {
   border-color: var(--border);
+  background: var(--background);
+  box-shadow: var(--shadow-card);
 }
-
-.buttonContainers,
-.participantListCard {
-  background: var(--surface-elevated);
-  border-color: var(--border);
+.localParticipantTile {
+  border-color: var(--primary);
+  bottom: 86px;
 }
-
-.msgMine .msgBubble {
-  background: #3d2615;
+.participantName {
+  color: var(--text-primary);
 }
-
-.msgOther .msgBubble {
-  background: var(--surface-elevated);
-}
-
-.controlBtn {
-  background: var(--surface-elevated) !important;
-}
-
-.controlBtn:hover {
-  background: var(--border) !important;
-}
-
-.controlOff {
-  background: rgba(239, 68, 68, 0.2) !important;
-}
-
-.activeParticipantsButton {
-  background: var(--primary) !important;
-  color: var(--text-on-primary) !important;
-}
-
-.endCallBtn {
-  background: var(--danger) !important;
-}
-
-.endCallBtn:hover {
-  background: var(--danger-hover) !important;
-}
-
 .hostRole {
   background: var(--primary);
   color: var(--text-on-primary);
 }
-
 .memberRole {
   background: var(--surface-elevated);
   color: var(--text-primary);
 }
-
 .guestRole {
   background: var(--border);
   color: var(--text-secondary);
 }
+.cameraOffAvatar {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  pointer-events: none;
+  z-index: 1;
+}
+.cameraOffAvatar strong {
+  display: grid;
+  place-items: center;
+  width: clamp(34px, 5vw, 62px);
+  aspect-ratio: 1;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 23px;
+}
 
+/* Meeting toolbar */
+.buttonContainers {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  align-self: center;
+  flex-shrink: 0;
+  max-width: calc(100% - 16px);
+  margin: 8px 8px 12px;
+  padding: 8px 12px;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+.buttonContainers .controlBtn,
+.buttonContainers .endCallBtn {
+  width: 44px;
+  height: 44px;
+  transition:
+    transform 180ms ease,
+    background 180ms ease;
+}
+.buttonContainers .controlBtn {
+  background: var(--surface-elevated) !important;
+  color: var(--primary) !important;
+}
+.buttonContainers .controlBtn:hover {
+  background: var(--primary-soft) !important;
+}
+.buttonContainers .controlOff {
+  background: rgba(239, 68, 68, 0.15) !important;
+  color: var(--danger) !important;
+}
+.buttonContainers .activeParticipantsButton {
+  background: var(--primary) !important;
+  color: var(--text-on-primary) !important;
+}
+.buttonContainers .activeParticipantsButton:hover {
+  background: var(--primary-hover) !important;
+}
+.buttonContainers .endCallBtn {
+  background: var(--danger) !important;
+  color: var(--text-primary) !important;
+  border-radius: 14px;
+}
+.buttonContainers .endCallBtn:hover {
+  background: var(--danger-hover) !important;
+}
+.buttonContainers button:active {
+  transform: scale(0.94);
+}
+.buttonContainers :global(.MuiBadge-badge) {
+  background: var(--primary);
+  color: var(--text-on-primary);
+  font-weight: 700;
+}
+
+/* Chat and participants panels */
+.chatRoom,
+.participantsPanel {
+  background: var(--surface);
+  color: var(--text-primary);
+  border-left: 1px solid var(--border);
+  min-height: 0;
+  overflow: hidden;
+}
+.chatHeader,
+.participantsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.panelCloseButton {
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  font-size: 23px;
+  cursor: pointer;
+}
+.panelCloseButton:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.chatEmpty,
+.participantsEmpty,
+.participantsSummary,
+.participantsHeading span,
+.msgTime {
+  color: var(--text-secondary);
+}
+.msgMine .msgBubble {
+  background: var(--primary-soft);
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+}
+.msgOther .msgBubble {
+  background: var(--surface-elevated);
+}
+.msgSender,
+.sharingStatus,
+.participantsHeading > svg {
+  color: var(--primary);
+}
+.msgText,
+.participantsHeading h3,
+.participantListInfo strong {
+  color: var(--text-primary);
+}
+.msgRow,
+.msgBubble {
+  min-width: 0;
+}
+.chatInputBar {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.chatInputBar > div:first-child {
+  min-width: 0;
+}
+.chatInputBar input,
+.chatInputBar textarea {
+  color: var(--text-primary) !important;
+}
+.chatInputBar label {
+  color: var(--text-secondary) !important;
+}
+.chatInputBar label:global(.Mui-focused) {
+  color: var(--primary) !important;
+}
+.chatInputBar fieldset {
+  border-color: var(--border) !important;
+}
+.chatInputBar :global(.Mui-focused) fieldset,
+.chatInputBar :global(.MuiOutlinedInput-root):hover fieldset {
+  border-color: var(--primary) !important;
+}
+.chatInputBar button:not(:disabled) {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.chatInputBar button:disabled {
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+.participantsSummary {
+  border-color: var(--border);
+}
+.participantListCard {
+  background: var(--surface-elevated);
+  border-color: var(--border);
+}
+.mediaOn {
+  color: var(--success);
+}
+.mediaOff {
+  color: var(--danger);
+}
+.mediaUnknown {
+  color: var(--text-secondary);
+}
+.individualHostControls {
+  border-color: var(--border);
+}
+.individualHostControls button {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+.individualHostControls button:hover {
+  background: var(--primary-soft);
+}
+.individualHostControls button:disabled {
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+.hostControls {
+  background: var(--surface);
+  border-color: var(--border);
+  flex-shrink: 0;
+}
 .hostControls h4 {
   color: var(--primary);
 }
-
 .hostControls button:first-of-type {
   border-color: var(--primary);
   color: var(--primary);
 }
-
-.mediaOn {
-  color: var(--success);
+.hostControls button:first-of-type:hover {
+  background: var(--primary-soft);
+}
+.hostControls button:last-of-type {
+  background: var(--danger);
+  color: var(--text-primary);
+}
+.hostControls button:last-of-type:hover {
+  background: var(--danger-hover);
+}
+.hostControls button:disabled {
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  opacity: 0.65;
+}
+.participantsError {
+  color: var(--danger);
+}
+.meetVideoContainer button:focus-visible,
+.lobbyContainer button:focus-visible,
+.lobbyContainer a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
 
-.mediaOff {
-  color: var(--danger);
+@keyframes meetingEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive meeting controls and panels */
+@media (max-width: 800px) {
+  .chatRoom,
+  .participantsPanel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: min(100%, 380px);
+    max-width: 100%;
+    height: 100%;
+    z-index: 30;
+    box-shadow: var(--shadow-card);
+  }
+  .meetingHeader {
+    padding: 10px 12px;
+  }
+  .meetingHeader .lobbyLogo {
+    width: 34px;
+    height: 34px;
+  }
+  .meetingHeaderBrand {
+    font-size: 15px;
+  }
+  .meetingHeaderInfo {
+    font-size: 10px;
+  }
+  .conferenceView {
+    padding: 10px 10px 115px;
+  }
+  .localParticipantTile {
+    bottom: 76px;
+  }
+  .buttonContainers {
+    gap: 6px;
+    padding: 7px;
+    margin-bottom: 10px;
+  }
+  .buttonContainers .controlBtn,
+  .buttonContainers .endCallBtn {
+    width: 38px;
+    height: 38px;
+  }
+  .buttonContainers button svg {
+    font-size: 20px;
+  }
+  .cameraOffAvatar strong {
+    font-size: 17px;
+  }
+}
+@media (max-width: 600px) {
+  .lobbyHeader {
+    min-height: 64px;
+    padding: 12px 15px;
+  }
+  .lobbyMain {
+    padding: 22px 15px;
+  }
+  .lobbyCard {
+    padding: 20px;
+    gap: 25px;
+  }
+  .lobbyBrand {
+    font-size: 17px;
+  }
+  .lobbyAccountType {
+    font-size: 11px;
+  }
+  .lobbyContainer :global(.MuiInputBase-input) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 340px) {
+  .buttonContainers {
+    gap: 3px;
+    padding: 5px;
+  }
+  .buttonContainers .controlBtn,
+  .buttonContainers .endCallBtn {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lobbyContainer *,
+  .meetVideoContainer * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.localParticipantTile .cameraOffAvatar strong {
+  width: 38px;
+  font-size: 17px;
+}
+@media (max-width: 800px) {
+  .localParticipantTile .cameraOffAvatar > span {
+    display: none;
+  }
+}
+
+/* Themed host confirmation dialog (MUI portal) */
+.hostConfirmDialog :global(.MuiPaper-root) {
+  background: var(--surface);
+  background-image: none;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-card);
+}
+.hostConfirmDialog :global(.MuiBackdrop-root) {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(5px);
+}
+.hostConfirmDialog :global(.MuiDialogContent-root) p {
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0;
+}
+.hostConfirmDialog :global(.MuiDialogActions-root) {
+  padding: 16px 24px 24px;
+  gap: 8px;
+}
+.hostConfirmDialog :global(.MuiButton-root) {
+  text-transform: none;
+  border-radius: var(--radius-medium);
+  font-weight: 600;
+}
+.hostConfirmDialog :global(.MuiButton-text) {
+  color: var(--text-secondary);
+}
+.hostConfirmDialog :global(.MuiButton-text):hover {
+  background: var(--surface-elevated);
+}
+.hostConfirmDialog :global(.MuiButton-containedError) {
+  background: var(--danger);
+  color: var(--text-primary);
+}
+.hostConfirmDialog :global(.MuiButton-containedError):hover {
+  background: var(--danger-hover);
+}
+
+/* Final video grid and large participant count refinements */
+.conferenceView {
+  align-content: safe center;
+  align-items: flex-start;
+}
+
+.conferenceView .participantTile {
+  flex: 1 1 300px;
+  max-width: 650px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+/* The count can display up to 1,000 instead of only 99+. */
+.buttonContainers :global(.MuiBadge-badge) {
+  min-width: 20px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.buttonContainers {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (max-width: 800px) {
+  .conferenceView .participantTile {
+    flex-basis: min(100%, 260px);
+    max-width: 100%;
+    height: auto;
+  }
+
+  .conferenceView .participantTile video {
+    height: 100%;
+  }
+
+  /* On phones, reserve enough room for the self-preview and toolbar. */
+  .conferenceView {
+    padding-bottom: 135px;
+  }
+}
+
+@media (max-width: 400px) {
+  .conferenceView .participantTile {
+    flex-basis: 100%;
+  }
+  .meetingHeaderCode {
+    max-width: 36vw;
+  }
 }

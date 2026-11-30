@@ -1,0 +1,685 @@
+/* =====================================
+   PARTICIPANTS PANEL
+===================================== */
+
+/* Participants panel: compact, independent from meeting and chat styles */
+
+.panel.panel {
+  width: 360px;
+  max-width: 100%;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  background: var(--surface, #141416);
+  color: var(--text-primary, #fff);
+
+  border-left: 1px solid var(--border, #343438);
+
+  font-family: var(--font-family, Inter, sans-serif);
+
+  color-scheme: dark;
+}
+
+.panel *,
+.actionMenu * {
+  box-sizing: border-box;
+}
+
+.panel button,
+.panel input,
+.panel select {
+  font: inherit;
+}
+
+.panel button:focus-visible,
+.panel select:focus-visible {
+  outline: 2px solid var(--primary, #ff9839);
+  outline-offset: -2px;
+}
+
+/* =====================================
+   PARTICIPANTS HEADER
+===================================== */
+
+/* Header and search stay visible while the participant list scrolls */
+
+.header {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+  padding: 10px 12px;
+
+  flex-shrink: 0;
+
+  border-bottom: 1px solid var(--border, #343438);
+}
+
+.headerIcon {
+  color: var(--primary, #ff9839);
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.heading h3 {
+  margin: 0 0 3px;
+
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.heading span {
+  color: var(--text-secondary, #a1a1aa);
+
+  font-size: 11px;
+}
+
+.header .close {
+  width: 40px;
+  height: 40px;
+
+  color: var(--text-secondary, #a1a1aa);
+}
+
+.header .close:hover {
+  color: var(--primary, #ff9839);
+  background: var(--primary-soft, #352416);
+}
+
+/* =====================================
+   SEARCH AND FILTER
+===================================== */
+
+.tools {
+  flex-shrink: 0;
+
+  padding: 10px 12px 8px;
+
+  border-bottom: 1px solid var(--border, #343438);
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+  padding: 0 10px;
+
+  min-height: 42px;
+
+  border: 1px solid var(--border, #343438);
+  border-radius: 10px;
+
+  background: var(--input-background, #1b1b1e);
+  color: var(--primary, #ff9839);
+}
+
+.searchBox svg {
+  flex-shrink: 0;
+}
+
+.searchBox:focus-within {
+  border-color: var(--primary, #ff9839);
+}
+
+.searchBox input {
+  width: 100%;
+  min-width: 0;
+
+  padding: 10px 0;
+
+  border: 0;
+  outline: none;
+
+  background: transparent;
+  color: var(--text-primary, #fff);
+
+  font-size: 13px;
+}
+
+.searchBox input::placeholder {
+  color: var(--text-secondary, #a1a1aa);
+}
+
+/* Participant filters */
+
+.filterLine {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin-top: 8px;
+}
+
+.filterLine select,
+.pageInfo select {
+  min-width: 0;
+  min-height: 34px;
+
+  padding: 5px 8px;
+
+  background: var(--surface-elevated, #1f1f23);
+  color: var(--text-primary, #fff);
+
+  border: 1px solid var(--border, #343438);
+  border-radius: 8px;
+
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+.filterLine select {
+  flex: 1;
+}
+
+.filterLine > span,
+.hint {
+  color: var(--text-secondary, #a1a1aa);
+
+  font-size: 11px;
+}
+
+.filterLine > span {
+  white-space: nowrap;
+}
+
+.hint {
+  margin: 8px 0 0;
+
+  line-height: 1.4;
+}
+
+/* =====================================
+   SCROLLABLE PARTICIPANT LIST
+===================================== */
+
+/* Compact rows: no permanent host buttons under every participant */
+
+.list {
+  flex: 1;
+
+  min-height: 0;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  padding: 5px 8px;
+}
+
+/* =====================================
+   INDIVIDUAL PARTICIPANT ROW
+===================================== */
+
+.row {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  width: 100%;
+  min-height: 56px;
+
+  padding: 7px 6px;
+
+  border: 1px solid transparent;
+  border-bottom-color: var(--border, #343438);
+
+  border-radius: 8px;
+
+  background: transparent;
+  color: var(--text-primary, #fff);
+
+  text-align: left;
+}
+
+/* Participant avatar */
+
+.panel .avatar {
+  width: 32px;
+  height: 32px;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  flex-shrink: 0;
+}
+
+/* Participant name and role */
+
+.identity {
+  flex: 1;
+
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 4px;
+}
+
+.name {
+  display: block;
+
+  max-width: 100%;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Participant role badge */
+
+.role {
+  display: inline-block;
+
+  max-width: 100%;
+
+  padding: 2px 6px;
+
+  border-radius: 4px;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  text-transform: capitalize;
+  line-height: 1.2;
+}
+
+/* =====================================
+   MICROPHONE AND CAMERA STATUS
+===================================== */
+
+.media {
+  display: flex;
+  align-items: center;
+
+  gap: 4px;
+
+  flex-shrink: 0;
+}
+
+.media > span {
+  display: grid;
+  place-items: center;
+
+  width: 19px;
+  height: 22px;
+}
+
+.media svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Unknown media status */
+
+.unknown {
+  font-size: 15px;
+}
+
+/* Screen sharing status */
+
+.sharing {
+  color: var(--primary, #ff9839);
+}
+
+/* =====================================
+   CLICKABLE HOST PARTICIPANT ROW
+===================================== */
+
+.actionRow {
+  cursor: pointer;
+
+  /* Mobile par vertical scrolling allow karna */
+  touch-action: pan-y;
+
+  /* Long press ke time text select nahi hona chahiye */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.actionRow:hover,
+.actionRow:focus-visible {
+  background: var(--surface-elevated, #1f1f23);
+
+  border-color: var(--border, #343438);
+}
+
+.actionRow:active {
+  background: var(--primary-soft, #352416);
+}
+
+/* Three dots icon */
+
+.more {
+  display: grid;
+  place-items: center;
+
+  width: 24px;
+  height: 36px;
+
+  flex-shrink: 0;
+
+  font-size: 23px;
+
+  color: var(--text-secondary, #a1a1aa);
+}
+
+.actionRow:hover .more {
+  color: var(--primary, #ff9839);
+}
+
+/* =====================================
+   EMPTY PARTICIPANTS LIST
+===================================== */
+
+.empty {
+  margin: 35px 10px;
+
+  text-align: center;
+
+  font-size: 13px;
+
+  color: var(--text-secondary, #a1a1aa);
+}
+
+/* =====================================
+   PAGINATION
+===================================== */
+
+/* Pagination keeps the DOM small even when there are many people */
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 8px;
+  padding: 8px 12px;
+
+  flex-shrink: 0;
+
+  border-top: 1px solid var(--border, #343438);
+}
+
+.pagination button {
+  width: 38px;
+  height: 38px;
+
+  border: 1px solid var(--border, #343438);
+  border-radius: 8px;
+
+  background: var(--surface-elevated, #1f1f23);
+  color: var(--primary, #ff9839);
+
+  font-size: 25px;
+
+  cursor: pointer;
+}
+
+.pagination button:not(:disabled):hover {
+  border-color: var(--primary, #ff9839);
+
+  background: var(--primary-soft, #352416);
+}
+
+.pagination button:disabled {
+  opacity: 0.35;
+
+  cursor: not-allowed;
+}
+
+/* Current page information */
+
+.pageInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 3px;
+
+  color: var(--text-secondary, #a1a1aa);
+
+  font-size: 10px;
+}
+
+.pageInfo select {
+  min-height: 28px;
+
+  font-size: 11px;
+}
+
+/* =====================================
+   HOST CONTROLS FOOTER
+===================================== */
+
+/* One sticky host controls button, not a full moderation toolbar */
+
+.footer {
+  flex-shrink: 0;
+
+  padding: 8px 12px;
+
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+
+  border-top: 1px solid var(--border, #343438);
+}
+
+.hostTools {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  width: 100%;
+  min-height: 42px;
+
+  padding: 7px 12px;
+
+  border: 1px solid var(--primary, #ff9839);
+  border-radius: 10px;
+
+  background: var(--primary-soft, #352416);
+  color: var(--primary, #ff9839);
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 200ms ease,
+    color 200ms ease;
+}
+
+.hostTools > span {
+  margin-left: auto;
+
+  font-size: 22px;
+}
+
+.hostTools:hover:not(:disabled) {
+  background: var(--primary, #ff9839);
+  color: var(--text-on-primary, #080808);
+}
+
+.hostTools:disabled {
+  opacity: 0.5;
+
+  cursor: wait;
+}
+
+/* =====================================
+   ERROR AND SUCCESS MESSAGES
+===================================== */
+
+.error,
+.notice {
+  flex-shrink: 0;
+
+  margin: 0;
+  padding: 7px 12px;
+
+  font-size: 11px;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.error {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--danger, #ef4444);
+}
+
+.notice {
+  background: rgba(34, 197, 94, 0.08);
+  color: var(--success, #22c55e);
+}
+
+/* =====================================
+   PARTICIPANT ACTION MENU
+===================================== */
+
+/* Shared MUI menu is rendered in a portal, so style it independently */
+
+.actionMenu :global(.MuiPaper-root) {
+  min-width: min(255px, calc(100vw - 32px));
+
+  max-width: calc(100vw - 32px);
+
+  background: var(--surface, #141416);
+  background-image: none;
+
+  color: var(--text-primary, #fff);
+
+  border: 1px solid var(--border, #343438);
+  border-radius: 12px;
+}
+
+.actionMenu :global(.MuiList-root) {
+  padding: 5px;
+}
+
+/* Selected participant name */
+
+.menuHeading {
+  padding: 10px 12px;
+
+  max-width: 300px;
+
+  color: var(--text-secondary, #a1a1aa);
+
+  font-size: 12px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+
+  list-style: none;
+}
+
+/* Divider */
+
+.actionMenu :global(.MuiDivider-root) {
+  border-color: var(--border, #343438);
+}
+
+/* Menu options */
+
+.actionMenu :global(.MuiMenuItem-root) {
+  min-height: 44px;
+
+  padding: 9px 12px;
+
+  font-size: 13px;
+
+  white-space: normal;
+
+  border-radius: 7px;
+}
+
+.actionMenu :global(.MuiMenuItem-root):hover,
+.actionMenu :global(.MuiMenuItem-root.Mui-focusVisible) {
+  background: var(--primary-soft, #352416);
+}
+
+/* Menu icons */
+
+.actionMenu :global(.MuiListItemIcon-root) {
+  color: var(--primary, #ff9839);
+
+  min-width: 32px;
+}
+
+/* Remove participant and end meeting */
+
+.actionMenu .dangerItem,
+.actionMenu .dangerItem :global(.MuiListItemIcon-root) {
+  color: var(--danger, #ef4444);
+}
+
+.actionMenu .dangerItem:hover {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+/* =====================================
+   MOBILE RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 800px) {
+  .panel.panel {
+    width: min(100%, 380px);
+    max-width: 100%;
+  }
+
+  .searchBox input {
+    font-size: 16px;
+  }
+
+  .actionMenu :global(.MuiMenuItem-root) {
+    min-height: 48px;
+  }
+}
+
+/* =====================================
+   SMALL HEIGHT SCREENS
+===================================== */
+
+@media (max-height: 480px) {
+  .hint {
+    display: none;
+  }
+
+  .header,
+  .tools,
+  .pagination,
+  .footer {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}
+
+/* =====================================
+   REDUCED MOTION ACCESSIBILITY
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .panel *,
+  .actionMenu * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
