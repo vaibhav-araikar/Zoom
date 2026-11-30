@@ -1,11 +1,12 @@
 import { createContext, useState, useEffect, useCallback } from "react";
+
 import axios from "axios";
 import server from "../environment";
 
 export const AuthContext = createContext(null);
 
 const clientUrl = axios.create({
-  baseURL: `${server}/api/v1/users`,
+  baseURL: `${server.replace(/\/+$/, "")}/api/v1/users`,
 });
 
 // Backend se logged in user ki details fetch karna
@@ -27,6 +28,10 @@ export const AuthProvider = ({ children }) => {
   // User logged in hai ya nahi
   const isAuthenticated = userData !== null;
 
+  // =====================================
+  // RESTORE LOGIN SESSION
+  // =====================================
+
   // Page refresh hone par user ka login restore karna
   useEffect(() => {
     let cancelled = false;
@@ -44,6 +49,7 @@ export const AuthProvider = ({ children }) => {
 
         if (!cancelled && localStorage.getItem("token") === token) {
           setUserData(user);
+          setAuthError("");
         }
       } catch (error) {
         if (cancelled || localStorage.getItem("token") !== token) {
@@ -53,7 +59,9 @@ export const AuthProvider = ({ children }) => {
         // Invalid token hone par hi token remove karna
         if (error.response?.status === 401) {
           localStorage.removeItem("token");
+
           setUserData(null);
+          setAuthError("");
         } else {
           setAuthError("Unable to verify login. Please refresh.");
         }
@@ -71,6 +79,10 @@ export const AuthProvider = ({ children }) => {
     };
   }, []);
 
+  // =====================================
+  // REGISTER
+  // =====================================
+
   const handleRegister = async (name, email, password) => {
     try {
       const response = await clientUrl.post("/register", {
@@ -81,10 +93,18 @@ export const AuthProvider = ({ children }) => {
 
       return response.data.message;
     } catch (error) {
-      console.error("Registration API error:", error.response?.data);
+      console.error(
+        "Registration API error:",
+        error.response?.data || error.message,
+      );
+
       throw error;
     }
   };
+
+  // =====================================
+  // LOGIN
+  // =====================================
 
   const handleLogin = async (email, password) => {
     try {
@@ -112,25 +132,47 @@ export const AuthProvider = ({ children }) => {
       return response.data;
     } catch (error) {
       console.error("Login API error:", error.response?.data || error.message);
+
       throw error;
     }
   };
+
+  // =====================================
+  // LOGOUT
+  // =====================================
 
   // User ko logout karna
   const handleLogout = async () => {
     const token = localStorage.getItem("token");
 
-    // Backend se token remove karna
-    if (token) {
-      await clientUrl.post(
-        "/logout",
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
+    try {
+      // Backend se token remove karna
+      if (token) {
+        await clientUrl.post(
+          "/logout",
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
           },
-        },
-      );
+        );
+      }
+    } catch (error) {
+      // Token already expire ho gaya hai toh local logout allow karna
+      if (error.response?.status !== 401) {
+        console.error(
+          "Logout API error:",
+          error.response?.data || error.message,
+        );
+
+        throw error;
+      }
+    }
+
+    // Kisi naye login session ko accidentally remove nahi karna
+    if (localStorage.getItem("token") !== token) {
+      return;
     }
 
     // Browser se token remove karna
@@ -140,6 +182,58 @@ export const AuthProvider = ({ children }) => {
     setUserData(null);
     setAuthError("");
   };
+
+  // =====================================
+  // SESSION MANAGEMENT
+  // =====================================
+
+  // Check session without extending expiry
+  const checkSession = useCallback(async (token) => {
+    try {
+      if (!token) {
+        throw new Error("Login token not found");
+      }
+
+      const response = await clientUrl.get("/session", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response;
+    } catch (error) {
+      // Expired session ka error SessionGuard handle karega
+      throw error;
+    }
+  }, []);
+
+  // Update session on genuine user activity
+  const recordActivity = useCallback(async (token) => {
+    try {
+      if (!token) {
+        throw new Error("Login token not found");
+      }
+
+      const response = await clientUrl.post(
+        "/activity",
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      return response;
+    } catch (error) {
+      // Expired token ko dobara activate nahi karna
+      throw error;
+    }
+  }, []);
+
+  // =====================================
+  // UPDATE USER PROFILE
+  // =====================================
 
   // User ka account name update karna
   const updateUserProfile = async (name) => {
@@ -161,7 +255,9 @@ export const AuthProvider = ({ children }) => {
       );
 
       // Updated user details context mein save karna
-      setUserData(response.data.user);
+      if (localStorage.getItem("token") === token) {
+        setUserData(response.data.user);
+      }
 
       return response.data;
     } catch (error) {
@@ -173,6 +269,10 @@ export const AuthProvider = ({ children }) => {
       throw error;
     }
   };
+
+  // =====================================
+  // CREATE NEW MEETING
+  // =====================================
 
   // Backend par new meeting create karna
   const createMeeting = async () => {
@@ -204,28 +304,67 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // =====================================
+  // GET MEETING HISTORY
+  // =====================================
+
   const getUserHistory = useCallback(async () => {
     try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("Please login again");
+      }
+
+      // Backend se user ki meeting history fetch karna
+      const request = await clientUrl.get("/history", {
+        params: {
+          token,
+        },
+      });
+
       return request.data;
     } catch (error) {
-      console.error("Get User History API error:", error.response?.data);
+      console.error(
+        "Get User History API error:",
+        error.response?.data || error.message,
+      );
+
       throw error;
     }
   }, []);
 
+  // =====================================
+  // ADD MEETING TO HISTORY
+  // =====================================
+
   const addToUserHistory = async (meetingCode) => {
     try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("Please login again");
+      }
+
       const request = await clientUrl.post("/add_to_history", {
-        token: localStorage.getItem("token"),
+        token,
         meeting_code: meetingCode,
       });
 
       return request.data;
     } catch (error) {
-      console.error("Add to User History API error:", error.response?.data);
+      console.error(
+        "Add to User History API error:",
+        error.response?.data || error.message,
+      );
+
       throw error;
     }
   };
+
+  // =====================================
+  // AUTH CONTEXT DATA
+  // =====================================
 
   const data = {
     userData,
@@ -233,13 +372,20 @@ export const AuthProvider = ({ children }) => {
     isAuthenticated,
     isChecking,
     authError,
+
     handleRegister,
     handleLogin,
     handleLogout,
+
     getUserHistory,
     addToUserHistory,
+
     updateUserProfile,
     createMeeting,
+
+    // Session management functions
+    checkSession,
+    recordActivity,
   };
 
   return <AuthContext.Provider value={data}>{children}</AuthContext.Provider>;

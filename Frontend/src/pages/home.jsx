@@ -83,6 +83,7 @@ function HomeComponent() {
 
     if (
       !/^[a-zA-Z0-9_-]+$/.test(validCode) ||
+      validCode.length > 128 ||
       reservedCodes.includes(validCode.toLowerCase())
     ) {
       setError("Please enter a valid meeting code");
@@ -166,6 +167,8 @@ function HomeComponent() {
 
   // Updated account name database mein save karna
   const saveProfile = async () => {
+    if (profileLoading) return;
+
     const name = updatedName.trim();
 
     setProfileError("");
@@ -199,7 +202,9 @@ function HomeComponent() {
             <Videocam />
           </div>
 
-          <h2>Call Sphere</h2>
+          <h2>
+            Call<span>Sphere</span>
+          </h2>
         </div>
 
         <div className="dashboard-user">
@@ -216,13 +221,20 @@ function HomeComponent() {
               {userName.charAt(0).toUpperCase()}
             </span>
 
-            <span>{userName}</span>
+            <span className="dashboard-user-name">{userName}</span>
 
-            <KeyboardArrowDown />
+            <KeyboardArrowDown
+              className={
+                profileMenu
+                  ? "profile-arrow profile-arrow-open"
+                  : "profile-arrow"
+              }
+            />
           </button>
 
           {/* Profile Dropdown */}
           <Menu
+            className="dashboard-profile-menu"
             anchorEl={profileMenu}
             open={Boolean(profileMenu)}
             onClose={closeProfileMenu}
@@ -237,8 +249,14 @@ function HomeComponent() {
           >
             {/* User Details */}
             <div className="profile-menu-details">
-              <h4>{userName}</h4>
-              <p>{userData?.username}</p>
+              <span className="dashboard-avatar">
+                {userName.charAt(0).toUpperCase()}
+              </span>
+
+              <div className="profile-menu-info">
+                <h4>{userName}</h4>
+                <p>{userData?.username}</p>
+              </div>
             </div>
 
             <Divider />
@@ -262,9 +280,9 @@ function HomeComponent() {
             <Divider />
 
             {/* Logout */}
-            <MenuItem onClick={logoutUser} sx={{ color: "#dc2626" }}>
+            <MenuItem onClick={logoutUser} className="dashboard-logout-item">
               <ListItemIcon>
-                <Logout fontSize="small" sx={{ color: "#dc2626" }} />
+                <Logout fontSize="small" />
               </ListItemIcon>
               Logout
             </MenuItem>
@@ -275,10 +293,12 @@ function HomeComponent() {
       <main className="dashboard-main">
         {/* Welcome Section */}
         <section className="dashboard-welcome">
-          <div>
+          <div className="dashboard-welcome-content">
             <span className="dashboard-tag">YOUR PERSONAL WORKSPACE</span>
 
-            <h1>Welcome back, {userName}! 👋</h1>
+            <h1>
+              Welcome back, <span>{userName}!</span> 👋
+            </h1>
 
             <p>Connect, collaborate and communicate from anywhere.</p>
 
@@ -288,7 +308,20 @@ function HomeComponent() {
             </span>
           </div>
 
-          <img src="/undraw_calling_ieh0.png" alt="Video calling" />
+          {/* New CallSphere themed video graphic */}
+          <div className="dashboard-welcome-art" aria-hidden="true">
+            <div className="dashboard-orbit orbit-one"></div>
+            <div className="dashboard-orbit orbit-two"></div>
+
+            <div className="dashboard-art-icon">
+              <Videocam />
+            </div>
+
+            <div className="dashboard-art-status">
+              <span className="online-dot"></span>
+              Ready to connect
+            </div>
+          </div>
         </section>
 
         {/* Quick Actions */}
@@ -301,10 +334,17 @@ function HomeComponent() {
             className="action-card primary-action"
             onClick={handleNewMeeting}
             disabled={loading}
+            aria-busy={loading}
           >
-            <VideoCall className="action-icon" />
+            <div className="action-icon-box">
+              {loading ? (
+                <span className="dashboard-spinner"></span>
+              ) : (
+                <VideoCall className="action-icon" />
+              )}
+            </div>
 
-            <h3>New Meeting</h3>
+            <h3>{loading ? "Creating Meeting..." : "New Meeting"}</h3>
 
             <p>Start an instant video call</p>
           </button>
@@ -313,9 +353,24 @@ function HomeComponent() {
           <button
             type="button"
             className="action-card"
-            onClick={() => meetingInput.current?.focus()}
+            disabled={loading}
+            onClick={() => {
+              meetingInput.current?.focus({
+                preventScroll: true,
+              });
+
+              meetingInput.current?.scrollIntoView({
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                  .matches
+                  ? "auto"
+                  : "smooth",
+                block: "center",
+              });
+            }}
           >
-            <Add className="action-icon" />
+            <div className="action-icon-box">
+              <Add className="action-icon" />
+            </div>
 
             <h3>Join Meeting</h3>
 
@@ -328,7 +383,9 @@ function HomeComponent() {
             className="action-card"
             onClick={openMeetingHistory}
           >
-            <History className="action-icon" />
+            <div className="action-icon-box">
+              <History className="action-icon" />
+            </div>
 
             <h3>Meeting History</h3>
 
@@ -336,8 +393,14 @@ function HomeComponent() {
           </button>
 
           {/* Schedule Meeting */}
-          <button type="button" className="action-card" disabled>
-            <CalendarMonth className="action-icon" />
+          <button
+            type="button"
+            className="action-card schedule-action"
+            disabled
+          >
+            <div className="action-icon-box">
+              <CalendarMonth className="action-icon" />
+            </div>
 
             <h3>Schedule Meeting</h3>
 
@@ -370,6 +433,8 @@ function HomeComponent() {
               }}
               placeholder="Enter meeting code"
               aria-label="Meeting code"
+              autoComplete="off"
+              maxLength={128}
               disabled={loading}
             />
 
@@ -378,12 +443,26 @@ function HomeComponent() {
             </button>
           </form>
 
-          {error && <p className="dashboard-error">{error}</p>}
+          {error && (
+            <p className="dashboard-error" role="alert">
+              {error}
+            </p>
+          )}
         </section>
       </main>
 
+      {/* Dashboard Footer */}
+      <footer className="dashboard-footer">
+        <span>
+          © {new Date().getFullYear()} CallSphere. All rights reserved.
+        </span>
+
+        <p>Stay connected no matter the distance.</p>
+      </footer>
+
       {/* Account Settings Dialog */}
       <Dialog
+        className="dashboard-settings-dialog"
         open={settingsOpen}
         onClose={() => {
           if (!profileLoading) {
@@ -393,7 +472,19 @@ function HomeComponent() {
         fullWidth
         maxWidth="xs"
       >
-        <DialogTitle>Account Settings</DialogTitle>
+        <DialogTitle>
+          <div className="settings-title">
+            <div className="settings-title-icon">
+              <Settings />
+            </div>
+
+            <div>
+              <h3>Account Settings</h3>
+
+              <p>Manage your personal information</p>
+            </div>
+          </div>
+        </DialogTitle>
 
         <DialogContent>
           <div className="account-settings">
@@ -421,8 +512,12 @@ function HomeComponent() {
               readOnly
             />
 
+            <span className="settings-input-hint">
+              Your registered email address is read-only.
+            </span>
+
             {profileError && (
-              <p style={{ color: "#dc2626", fontSize: "13px" }}>
+              <p className="dashboard-error" role="alert">
                 {profileError}
               </p>
             )}
@@ -431,6 +526,7 @@ function HomeComponent() {
 
         <DialogActions>
           <Button
+            className="settings-cancel-button"
             onClick={() => setSettingsOpen(false)}
             disabled={profileLoading}
           >
@@ -438,6 +534,7 @@ function HomeComponent() {
           </Button>
 
           <Button
+            className="settings-save-button"
             variant="contained"
             onClick={saveProfile}
             disabled={
@@ -445,7 +542,6 @@ function HomeComponent() {
               !updatedName.trim() ||
               updatedName.trim() === userName
             }
-            sx={{ backgroundColor: "#6366f1" }}
           >
             {profileLoading ? "Saving..." : "Save Changes"}
           </Button>

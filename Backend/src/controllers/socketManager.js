@@ -15,6 +15,9 @@ let timeOnline = Object.create(null);
 // Meetings currently being ended by their host
 const endingRooms = new Set();
 
+// Active meeting mein har 15 seconds par session renew hogi
+const SESSION_REFRESH_INTERVAL = 15000;
+
 const connectToSocketServer = (server) => {
   const io = new Server(server, {
     cors: {
@@ -43,6 +46,58 @@ const connectToSocketServer = (server) => {
     connections[room]?.forEach((socketId) => {
       io.to(socketId).emit("participants-updated", participants);
     });
+  };
+
+  // =====================================
+  // ACTIVE MEETING SESSION PROTECTION
+  // =====================================
+
+  // Active meeting mein login session expire nahi hogi
+  const startMeetingSession = (socket) => {
+    // Guest users ke paas login session nahi hoti
+    if (!socket.data.userId) return;
+
+    // Duplicate session timers create nahi karna
+    clearInterval(socket.data.sessionTimer);
+
+    let sessionUpdatePending = false;
+
+    socket.data.sessionTimer = setInterval(async () => {
+      // Sirf active meeting participants ki session renew karna
+      if (
+        !socket.connected ||
+        !socket.data.room ||
+        !connections[socket.data.room]?.includes(socket.id) ||
+        sessionUpdatePending
+      ) {
+        return;
+      }
+
+      sessionUpdatePending = true;
+
+      try {
+        const token = socket.handshake.auth?.token;
+
+        // Valid token ki expiry ko extend karna
+        const session = await touchSession(token);
+
+        if (!socket.connected) return;
+
+        // Invalid ya expired token ko dobara activate nahi karna
+        if (!session) {
+          socket.emit(
+            "session-expired",
+            "Your login session has expired. Please sign in again.",
+          );
+
+          socket.disconnect(true);
+        }
+      } catch (error) {
+        console.error("Meeting session error:", error.message);
+      } finally {
+        sessionUpdatePending = false;
+      }
+    }, SESSION_REFRESH_INTERVAL);
   };
 
   // =====================================
@@ -77,14 +132,18 @@ const connectToSocketServer = (server) => {
           return next(new Error("Invalid login token. Please login again."));
         }
 
-        const user = await User.findOne({ token }).select("_id");
+        // Token aur session expiry dono verify karna
+        const user = await findValidSession(token);
 
         if (!user) {
-          return next(new Error("Invalid login token. Please login again."));
+          return next(
+            new Error("Invalid or expired login token. Please login again."),
+          );
         }
 
         // Role client se nahi, backend verification se decide hoga
         participant.role = "member";
+
         socket.data.userId = user._id.toString();
       }
 
@@ -97,6 +156,10 @@ const connectToSocketServer = (server) => {
       next(new Error("Unable to verify your account. Please try again."));
     }
   });
+
+  // =====================================
+  // SOCKET CONNECTION
+  // =====================================
 
   io.on("connection", (socket) => {
     console.log("User connected:", socket.id);
@@ -111,17 +174,20 @@ const connectToSocketServer = (server) => {
       // Ab room path mein sirf meeting code aayega
       if (typeof path !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(path)) {
         socket.emit("join-error", "Invalid meeting code");
+
         return;
       }
 
       // Ek socket ek hi meeting join karega
-      if (socket.data.room || socket.data.isJoining) return;
+      if (socket.data.room || socket.data.isJoining) {
+        return;
+      }
 
       socket.data.isJoining = true;
 
       try {
         // Database se actual meeting details fetch karna
-        const meetingRoom = await MeetingRoom.findOne({
+        let meetingRoom = await MeetingRoom.findOne({
           code: path,
         });
 
@@ -129,11 +195,51 @@ const connectToSocketServer = (server) => {
 
         if (!meetingRoom) {
           socket.emit("join-error", "Meeting does not exist");
+
           return;
         }
 
         if (meetingRoom.endedAt || endingRooms.has(path)) {
           socket.emit("join-error", "This meeting has ended");
+
+          return;
+        }
+
+        // =====================================
+        // VERIFY USER SESSION BEFORE JOINING
+        // =====================================
+
+        const sessionToken = socket.handshake.auth?.token;
+
+        // Sirf registered users ki session verify karna
+        if (socket.data.userId) {
+          const session = await touchSession(sessionToken);
+
+          if (!socket.connected) return;
+
+          if (!session) {
+            socket.emit("join-error", "Session expired. Please sign in again.");
+
+            return;
+          }
+
+          // Session verify hote waqt meeting end toh nahi hui
+          meetingRoom = await MeetingRoom.findOne({
+            code: path,
+          });
+        }
+
+        if (!socket.connected) return;
+
+        if (!meetingRoom) {
+          socket.emit("join-error", "Meeting does not exist");
+
+          return;
+        }
+
+        if (meetingRoom.endedAt || endingRooms.has(path)) {
+          socket.emit("join-error", "This meeting has ended");
+
           return;
         }
 
@@ -156,6 +262,9 @@ const connectToSocketServer = (server) => {
         connections[path].push(socket.id);
 
         socket.data.room = path;
+
+        // Active meeting mein session renewal start karna
+        startMeetingSession(socket);
 
         // Sirf verified participant ki identity call sphere ko bhejna
         socket.emit("participant-identity", socket.data.participant);
@@ -239,7 +348,9 @@ const connectToSocketServer = (server) => {
       }
 
       participant.micOn = status.micOn;
+
       participant.cameraOn = status.cameraOn;
+
       participant.screenSharing = status.screenSharing;
 
       broadcastParticipants(room);
@@ -253,7 +364,10 @@ const connectToSocketServer = (server) => {
       // Frontend ko action ka result bhejna
       const reply = (success, message) => {
         if (typeof callback === "function") {
-          callback({ success, message });
+          callback({
+            success,
+            message,
+          });
         }
       };
 
@@ -282,9 +396,13 @@ const connectToSocketServer = (server) => {
           return reply(false, "Invalid login session");
         }
 
+        // Host ki identity aur token expiry verify karna
         const user = await User.findOne({
           _id: socket.data.userId,
           token,
+          tokenExpiresAt: {
+            $gt: new Date(),
+          },
         }).select("_id");
 
         if (!user) {
@@ -464,11 +582,25 @@ const connectToSocketServer = (server) => {
     // =====================================
 
     socket.on("disconnect", () => {
+      // Meeting leave hone par session timer stop karna
+      clearInterval(socket.data.sessionTimer);
+
+      socket.data.sessionTimer = null;
+
       var diffTime = Math.abs(timeOnline[socket.id] - new Date());
 
       console.log("User left:", socket.id, "after", diffTime, "ms");
 
       const room = socket.data.room;
+
+      // Meeting leave karne ke baad fresh 5-minute window
+      if (socket.data.userId && room) {
+        const token = socket.handshake.auth?.token;
+
+        touchSession(token).catch((error) => {
+          console.error("Session update error:", error.message);
+        });
+      }
 
       if (room && connections[room]) {
         const index = connections[room].indexOf(socket.id);
@@ -494,6 +626,8 @@ const connectToSocketServer = (server) => {
           }
         }
       }
+
+      socket.data.room = null;
 
       delete timeOnline[socket.id];
     });
