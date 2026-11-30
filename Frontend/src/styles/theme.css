@@ -1,0 +1,56 @@
+/* =====================================
+   CALLSPHERE GLOBAL DESIGN SYSTEM
+===================================== */
+
+:root {
+  /* Brand colors */
+  --primary: #ff9839;
+  --primary-hover: #ff7b18;
+  --primary-light: #ffb66f;
+  --primary-soft: rgba(255, 152, 57, 0.12);
+
+  /* Background colors */
+  --background: #080808;
+  --surface: #141416;
+  --surface-elevated: #1f1f23;
+  --input-background: #1b1b1e;
+
+  /* Text colors */
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-on-primary: #080808;
+
+  /* Borders */
+  --border: #343438;
+  --border-light: rgba(255, 255, 255, 0.08);
+
+  /* Functional colors */
+  --success: #22c55e;
+  --warning: #eab308;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+
+  /* Participant roles */
+  --host-color: #ff9839;
+  --member-color: #e4e4e7;
+  --guest-color: #a1a1aa;
+
+  /* Typography */
+  --font-family: "Inter", "Segoe UI", Arial, sans-serif;
+
+  /* Border radius */
+  --radius-small: 8px;
+  --radius-medium: 12px;
+  --radius-large: 20px;
+  --radius-full: 999px;
+
+  /* Shadows */
+  --shadow-card: 0 12px 35px rgba(0, 0, 0, 0.3);
+  --shadow-primary: 0 8px 24px rgba(255, 152, 57, 0.15);
+
+  /* Animations */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 500ms ease;
+}

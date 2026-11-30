@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import "./App.css";
+import "./styles/theme.css";
 
 import LandingPage from "./pages/landing";
 import ForgotPassword from "./pages/components/ForgotPassword";
