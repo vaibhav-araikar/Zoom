@@ -26,6 +26,12 @@ const userSchema = new Schema(
       type: [String],
       default: [],
     },
+
+    // User login session ki expiry
+    tokenExpiresAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

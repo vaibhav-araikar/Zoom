@@ -1697,3 +1697,65 @@
     transition: none !important;
   }
 }
+/* =====================================
+   CALLSPHERE UNIFIED THEME
+===================================== */
+
+.cs-auth-page {
+  --cs-background: var(--background);
+  --cs-panel: var(--surface);
+  --cs-input: var(--input-background);
+  --cs-orange: var(--primary);
+  --cs-orange-dark: var(--primary-hover);
+  --cs-white: var(--text-primary);
+  --cs-muted: var(--text-secondary);
+  --cs-border: var(--border);
+
+  background:
+    radial-gradient(ellipse at 10% 90%, var(--primary-soft), transparent 45%),
+    var(--background);
+}
+
+.cs-page-glow-purple,
+.cs-ribbon-three {
+  background: var(--primary-soft);
+}
+
+.cs-auth-art {
+  background: linear-gradient(145deg, #2c180c, #17100b, var(--background));
+}
+
+.cs-ribbon-one {
+  background: linear-gradient(
+    155deg,
+    #ffd6ad,
+    var(--primary),
+    var(--primary-hover),
+    #783b12,
+    #24150b
+  );
+}
+
+.cs-ribbon-two {
+  background: linear-gradient(
+    155deg,
+    var(--primary-light),
+    var(--primary-hover),
+    #51270f
+  );
+}
+
+.cs-auth-form-section {
+  background: var(--surface);
+}
+
+.cs-input-wrapper {
+  background: var(--input-background);
+  border-color: var(--border);
+}
+
+.cs-primary-button {
+  background: linear-gradient(110deg, var(--primary), var(--primary-hover));
+
+  color: var(--text-on-primary);
+}

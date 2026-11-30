@@ -958,3 +958,166 @@
     padding: 6px 8px;
   }
 }
+
+/* =====================================
+   CALLSPHERE UNIFIED MEETING THEME
+===================================== */
+
+.meetVideoContainer,
+.lobbyContainer {
+  background: var(--background);
+  color: var(--text-primary);
+}
+
+.lobbyHeader,
+.lobbyCard,
+.chatRoom,
+.chatInputBar,
+.participantsPanel,
+.hostControls {
+  background: var(--surface);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.lobbyBrand,
+.lobbyForm h2,
+.lobbyProfile strong,
+.lobbyMeetingCode strong {
+  color: var(--text-primary);
+}
+
+.lobbyLogo,
+.lobbyForm .lobbyJoinButton {
+  background: var(--primary);
+  color: var(--text-on-primary);
+}
+
+.lobbyForm .lobbyJoinButton:hover {
+  background: var(--primary-hover);
+}
+
+.lobbyAccountType,
+.lobbyProfile {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--border);
+}
+
+.lobbyEyebrow,
+.participantsHeading > svg,
+.sharingStatus,
+.msgSender {
+  color: var(--primary);
+}
+
+.lobbyForm p,
+.lobbyMeetingCode,
+.lobbyPreviewHint,
+.participantsSummary,
+.chatEmpty,
+.emptyState,
+.msgTime {
+  color: var(--text-secondary);
+}
+
+.lobbyVideoFrame,
+.lobbyCameraPlaceholder {
+  background: var(--surface-elevated);
+}
+
+.lobbyContainer :global(.MuiOutlinedInput-root) {
+  background: var(--input-background);
+  color: var(--text-primary);
+}
+
+.lobbyContainer :global(.MuiOutlinedInput-notchedOutline) {
+  border-color: var(--border);
+}
+
+.lobbyContainer :global(.MuiInputLabel-root) {
+  color: var(--text-secondary);
+}
+
+.lobbyContainer
+  :global(.Mui-focused)
+  :global(.MuiOutlinedInput-notchedOutline) {
+  border-color: var(--primary);
+}
+
+.lobbyControls .lobbyControl {
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.buttonContainers,
+.participantListCard {
+  background: var(--surface-elevated);
+  border-color: var(--border);
+}
+
+.msgMine .msgBubble {
+  background: #3d2615;
+}
+
+.msgOther .msgBubble {
+  background: var(--surface-elevated);
+}
+
+.controlBtn {
+  background: var(--surface-elevated) !important;
+}
+
+.controlBtn:hover {
+  background: var(--border) !important;
+}
+
+.controlOff {
+  background: rgba(239, 68, 68, 0.2) !important;
+}
+
+.activeParticipantsButton {
+  background: var(--primary) !important;
+  color: var(--text-on-primary) !important;
+}
+
+.endCallBtn {
+  background: var(--danger) !important;
+}
+
+.endCallBtn:hover {
+  background: var(--danger-hover) !important;
+}
+
+.hostRole {
+  background: var(--primary);
+  color: var(--text-on-primary);
+}
+
+.memberRole {
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+}
+
+.guestRole {
+  background: var(--border);
+  color: var(--text-secondary);
+}
+
+.hostControls h4 {
+  color: var(--primary);
+}
+
+.hostControls button:first-of-type {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.mediaOn {
+  color: var(--success);
+}
+
+.mediaOff {
+  color: var(--danger);
+}

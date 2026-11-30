@@ -10,6 +10,8 @@ import {
   updateProfile,
 } from "../controllers/user.controller.js";
 
+import { requireLiveSession, touchSession } from "../utils/session.js";
+
 import { createMeeting } from "../controllers/meetingRoom.controller.js";
 
 const router = express.Router();

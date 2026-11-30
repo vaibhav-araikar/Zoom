@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import crypto from "crypto";
 import { User } from "../models/user.model.js";
 import { Meeting } from "../models/meeting.model.js";
+import { SESSION_TIMEOUT } from "../utils/session.js";
 
 // Register a new user
 const register = async (req, res) => {
@@ -62,7 +63,12 @@ const login = async (req, res) => {
     }
 
     const token = crypto.randomBytes(20).toString("hex");
+
     user.token = token;
+
+    // Login ke baad 5 minutes ki session validity
+    user.tokenExpiresAt = new Date(Date.now() + SESSION_TIMEOUT);
+
     await user.save();
 
     return res

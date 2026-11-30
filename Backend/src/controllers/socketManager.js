@@ -1,6 +1,7 @@
 import { Server } from "socket.io";
 import { User } from "../models/user.model.js";
 import { MeetingRoom } from "../models/meetingRoom.model.js";
+import { findValidSession, touchSession } from "../utils/session.js";
 
 // room path -> array of socket ids
 let connections = Object.create(null);
