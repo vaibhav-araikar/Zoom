@@ -41,7 +41,7 @@ function ProtectedRoute() {
       <div className="session-loading-page">
         <div className="session-loading-spinner"></div>
 
-        <h2>CallSphere</h2>
+        <h2>Elvairo</h2>
 
         <p>Verifying your session...</p>
       </div>

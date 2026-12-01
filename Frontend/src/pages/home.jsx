@@ -308,7 +308,7 @@ function HomeComponent() {
             </span>
           </div>
 
-          {/* New CallSphere themed video graphic */}
+          {/* New Elvairo themed video graphic */}
           <div className="dashboard-welcome-art" aria-hidden="true">
             <div className="dashboard-orbit orbit-one"></div>
             <div className="dashboard-orbit orbit-two"></div>
@@ -453,9 +453,7 @@ function HomeComponent() {
 
       {/* Dashboard Footer */}
       <footer className="dashboard-footer">
-        <span>
-          © {new Date().getFullYear()} CallSphere. All rights reserved.
-        </span>
+        <span>© {new Date().getFullYear()} Elvairo. All rights reserved.</span>
 
         <p>Stay connected no matter the distance.</p>
       </footer>

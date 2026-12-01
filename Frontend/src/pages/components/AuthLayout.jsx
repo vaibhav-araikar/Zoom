@@ -140,7 +140,7 @@ export default function AuthLayout() {
 
               <p>
                 {isRegister
-                  ? "Join CallSphere and discover a simpler way to connect."
+                  ? "Join Elvairo and discover a simpler way to connect."
                   : "Your next conversation is just a sign-in away."}
               </p>
             </div>
@@ -188,7 +188,7 @@ export default function AuthLayout() {
             {/* Switch between login and register */}
             <div className="cs-auth-switch">
               <p>
-                {isRegister ? "Already have an account?" : "New to CallSphere?"}
+                {isRegister ? "Already have an account?" : "New to Elvairo?"}
               </p>
 
               <Link
@@ -215,7 +215,7 @@ export default function AuthLayout() {
       </div>
 
       <footer className="cs-auth-footer">
-        © {new Date().getFullYear()} CallSphere. All rights reserved.
+        © {new Date().getFullYear()} Elvairo. All rights reserved.
       </footer>
     </main>
   );

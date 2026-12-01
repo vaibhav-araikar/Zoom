@@ -520,9 +520,7 @@ export default function History() {
 
       {/* Footer */}
       <footer className="history-footer">
-        <span>
-          © {new Date().getFullYear()} CallSphere. All rights reserved.
-        </span>
+        <span>© {new Date().getFullYear()} Elvairo. All rights reserved.</span>
 
         <p>Stay connected no matter the distance.</p>
       </footer>

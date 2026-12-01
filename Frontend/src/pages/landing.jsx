@@ -260,7 +260,7 @@ export default function Landing() {
                   </span>
 
                   <div>
-                    <h3>CallSphere Meeting</h3>
+                    <h3>Elvairo Meeting</h3>
                     <p>Meeting preview</p>
                   </div>
                 </div>
@@ -404,7 +404,7 @@ export default function Landing() {
           </h2>
 
           <p>
-            Create an account and start your first conversation with CallSphere.
+            Create an account and start your first conversation with Elvairo.
           </p>
 
           <Link to="/register" className="lnd-btn">
@@ -441,7 +441,7 @@ export default function Landing() {
         </div>
 
         <p className="lnd-copyright">
-          © {new Date().getFullYear()} CallSphere. All rights reserved.
+          © {new Date().getFullYear()} Elvairo. All rights reserved.
         </p>
       </footer>
     </div>

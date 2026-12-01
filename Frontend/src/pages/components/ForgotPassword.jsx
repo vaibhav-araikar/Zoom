@@ -76,7 +76,7 @@ function ForgotPassword() {
 
               <p>
                 Enter your registered email address to recover access to your
-                CallSphere account.
+                Elvairo account.
               </p>
             </div>
 
@@ -222,9 +222,7 @@ function ForgotPassword() {
       <footer className="forgot-footer">
         <p>Stay connected no matter the distance.</p>
 
-        <span>
-          © {new Date().getFullYear()} CallSphere. All rights reserved.
-        </span>
+        <span>© {new Date().getFullYear()} Elvairo. All rights reserved.</span>
       </footer>
     </div>
   );

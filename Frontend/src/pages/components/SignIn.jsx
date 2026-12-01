@@ -162,7 +162,7 @@ export default function SignInCard() {
           <>
             <span className="cs-spinner"></span>
 
-            <span>{leaving ? "Welcome to CallSphere!" : "Signing in..."}</span>
+            <span>{leaving ? "Welcome to Elvairo!" : "Signing in..."}</span>
           </>
         ) : (
           <>
