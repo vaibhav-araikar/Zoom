@@ -122,7 +122,8 @@ export default function Landing() {
           </span>
 
           <span>
-            <span className="lnd-brand-accent">Elvairo</span>
+            Elvairo
+            <span className="lnd-brand-accent"></span>
           </span>
         </Link>
 
