@@ -122,7 +122,7 @@ export default function Landing() {
           </span>
 
           <span>
-            Call<span className="lnd-brand-accent">Sphere</span>
+            Elvairo<span className="lnd-brand-accent">Sphere</span>
           </span>
         </Link>
 
@@ -422,9 +422,7 @@ export default function Landing() {
               <Videocam />
             </span>
 
-            <span>
-              Call<span className="lnd-brand-accent">Sphere</span>
-            </span>
+            <span className="lnd-brand-accent">Elvairo</span>
           </Link>
 
           <p>Stay connected no matter the distance.</p>

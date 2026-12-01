@@ -203,7 +203,7 @@ function HomeComponent() {
           </div>
 
           <h2>
-            Call<span>Sphere</span>
+            <span>Elvairo</span>
           </h2>
         </div>
 
