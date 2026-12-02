@@ -1546,7 +1546,7 @@ export default function VideoMeetComponent() {
                 <VideocamIcon />
               </span>
               <span>
-                Call<strong>Sphere</strong>
+                <strong>Elvairo</strong>
               </span>
             </Link>
 
@@ -1758,7 +1758,7 @@ export default function VideoMeetComponent() {
                   <VideocamIcon />
                 </span>
                 <span>
-                  Call<strong>Sphere</strong>
+                  <strong>Elvairo</strong>
                 </span>
               </div>
               <div className={styles.meetingHeaderInfo}>

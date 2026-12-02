@@ -42,7 +42,7 @@ function ForgotPassword() {
           </div>
 
           <span>
-            Call<strong>Sphere</strong>
+            <strong>Elvairo</strong>
           </span>
         </Link>
 

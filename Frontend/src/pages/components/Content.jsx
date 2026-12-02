@@ -36,7 +36,7 @@ export default function Content() {
         </div>
 
         <div className="brand-name">
-          Air <span>Video Call</span>
+          <strong>Elvairo</strong>
         </div>
       </div>
 

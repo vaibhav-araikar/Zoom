@@ -79,7 +79,7 @@ export default function AuthLayout() {
             </div>
 
             <span>
-              Call<strong>Sphere</strong>
+              <strong>Elvairo</strong>
             </span>
           </Link>
 

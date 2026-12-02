@@ -260,7 +260,7 @@ export default function History() {
           </span>
 
           <span>
-            Elvairo<strong>Sphere</strong>
+            <strong>Elvairo</strong>
           </span>
         </Link>
 
